@@ -96,9 +96,13 @@ npm run media:upload      # just the photos (BLOB_READ_WRITE_TOKEN set in the sh
 
 Deploying (Vercel for this site and `donation_sarvamangal`, test first; the API stays on the VPS):
 **`DEPLOY.md`**. On Vercel: `vercel.json` pins functions to Singapore (`sin1`, next to Neon — Neon
-has no Mumbai) and runs `payload migrate` before `next build` when a database is set.
-`src/lib/database-uri.ts` is the one place that picks the database: `DATABASE_URI`, else Neon's
-`DATABASE_URL` **on Vercel production only** (previews stay on seed content). `src/lib/site.ts`:
+has no Mumbai) and builds with `scripts/vercel-build.mjs` (`payload migrate` when the deployment
+has a database, then `next build`). `src/lib/database-uri.ts` is the one place that picks the
+database — the site, Payload and that build script all import it: `DATABASE_URI`, else Neon's
+pooled `DATABASE_URL` — or `<prefix>DATABASE_URL` if it was connected with a custom prefix (the
+test project's is `DATABASE_URL_DATABASE_URL`, Nov 2026) — **on Vercel production only**
+(previews stay on seed content). Without a database a deployment silently shows seed content
+(the Donate button then goes to the live donation domain) — that's the first thing to check. `src/lib/site.ts`:
 `SITE_URL` = `NEXT_PUBLIC_SITE_URL`, else Vercel's production address (a `*.vercel.app` test copy links
 to itself), else the live domain; `INDEXABLE` is false on previews and on a production deployment
 still on `*.vercel.app` (robots.txt disallow + `noindex` meta in the root layout).

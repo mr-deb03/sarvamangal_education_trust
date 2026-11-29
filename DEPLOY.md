@@ -46,7 +46,8 @@ git push origin main
 3. **Database.** Go to **Storage → Create Database → Neon**.
    - Region: **Singapore** (Neon has no Mumbai region). The website runs in Singapore too.
    - Choose Postgres 18 if it's offered.
-   - Leave the variable prefix empty, then **Connect**.
+   - Leave the variable prefix empty, then **Connect**. A prefix also works: the site finds
+     `<prefix>DATABASE_URL`, e.g. `DATABASE_URL_DATABASE_URL`.
 4. **Copy your content.** On your computer, in the `Sarvamangal` folder, run:
 
    ```powershell

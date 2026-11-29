@@ -101,7 +101,7 @@ async function ask(prompt) {
   return done ? "" : pasted(value);
 }
 const targetUrl = await ask(
-  "\n1. Neon database: DATABASE_URL_UNPOOLED\n   (Vercel → the website project → Settings → Environment Variables → DATABASE_URL_UNPOOLED → reveal → copy)\n> ",
+  "\n1. Neon database: DATABASE_URL_UNPOOLED (with a prefix, it ends in …DATABASE_URL_UNPOOLED)\n   (Vercel → the website project → Settings → Environment Variables → reveal → copy)\n> ",
 );
 const token = await ask(
   "\n2. Blob store: BLOB_READ_WRITE_TOKEN\n   (same page → BLOB_READ_WRITE_TOKEN → reveal → copy). Press Enter to skip the photos for now.\n> ",
