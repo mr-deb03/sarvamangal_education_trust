@@ -10,7 +10,7 @@ import { Analytics } from "@/components/seo/Analytics";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getCauses, getCopy, getSiteSettings } from "@/lib/cms";
 import { organizationJsonLd, websiteJsonLd } from "@/lib/seo";
-import { SITE_URL, absoluteUrl } from "@/lib/site";
+import { INDEXABLE, SITE_URL, absoluteUrl } from "@/lib/site";
 
 import "./globals.css";
 
@@ -59,11 +59,14 @@ export async function generateMetadata(): Promise<Metadata> {
       ...(share.src ? { images: [{ url: absoluteUrl(share.shareSrc ?? share.src), alt: share.alt }] } : {}),
     },
     twitter: { card: "summary_large_image", ...(identity.twitterHandle ? { site: identity.twitterHandle } : {}) },
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
-    },
+    // A preview or *.vercel.app test copy says noindex on every page (robots.txt alone only stops crawling).
+    robots: INDEXABLE
+      ? {
+          index: true,
+          follow: true,
+          googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
+        }
+      : { index: false, follow: false },
     ...(process.env.GOOGLE_SITE_VERIFICATION
       ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } }
       : {}),

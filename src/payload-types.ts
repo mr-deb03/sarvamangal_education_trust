@@ -291,6 +291,8 @@ export interface Media {
    * What a blind visitor (and Google) should know, e.g. “A doctor checks an elderly woman’s knee at the free orthopedic camp”.
    */
   alt: string;
+  prefix?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -631,6 +633,8 @@ export interface CausesSelect<T extends boolean = true> {
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
+  prefix?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;

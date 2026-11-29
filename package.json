@@ -13,14 +13,18 @@
     "seed": "payload run src/payload/seed/index.ts",
     "seed:force": "payload run src/payload/seed/index.ts force",
     "migrate:create": "payload migrate:create",
-    "migrate": "payload migrate"
+    "migrate": "payload migrate",
+    "media:upload": "payload run src/payload/scripts/upload-media.ts",
+    "copy-to-vercel": "node scripts/copy-to-vercel.mjs"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.91.0",
     "@payloadcms/db-sqlite": "3.91.0",
     "@payloadcms/next": "3.91.0",
     "@payloadcms/richtext-lexical": "3.91.0",
+    "@payloadcms/storage-vercel-blob": "3.91.0",
     "@payloadcms/ui": "3.91.0",
+    "@vercel/blob": "2.3.1",
     "clsx": "^2.1.1",
     "graphql": "^16.15.0",
     "lucide-react": "^1.71.0",
@@ -44,6 +48,6 @@
   },
   "type": "module",
   "engines": {
-    "node": ">=20.18.1"
+    "node": "24.x"
   }
 }

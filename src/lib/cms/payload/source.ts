@@ -4,6 +4,7 @@ import config from "@payload-config";
 import { convertLexicalToHTML } from "@payloadcms/richtext-lexical/html";
 import { getPayload } from "payload";
 
+import { databaseUri } from "@/lib/database-uri";
 import { indiaDate } from "@/lib/format";
 import type { Cause as PCause, Event as PEvent, Media as PMedia } from "@/payload-types";
 
@@ -19,7 +20,7 @@ import type { Appeal, CampEvent, Cause, ContentSource, ImageRef, LiveUpdates, Si
  */
 
 /** True when a database is configured. Otherwise the site renders seed content. */
-export const isPayloadConfigured = Boolean(process.env.DATABASE_URI);
+export const isPayloadConfigured = Boolean(databaseUri);
 
 const payload = () => getPayload({ config });
 

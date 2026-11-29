@@ -5,6 +5,7 @@ import { getPayload } from "payload";
 
 import { getCopy } from "@/lib/cms";
 import type { SiteCopy } from "@/lib/cms/types";
+import { databaseUri } from "@/lib/database-uri";
 
 /**
  * Saves the website's forms (volunteer, CSR, contact) into the Payload
@@ -89,7 +90,7 @@ export async function submitEnquiry(_previous: EnquiryState, form: FormData): Pr
   if (Object.keys(errors).length > 0) return { status: "invalid", errors, values };
 
   // No database (e.g. a deployment running on the built-in content): nowhere to save.
-  if (!process.env.DATABASE_URI) return { status: "unavailable", values };
+  if (!databaseUri) return { status: "unavailable", values };
 
   try {
     const payload = await getPayload({ config });

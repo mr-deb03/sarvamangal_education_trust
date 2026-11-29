@@ -90,7 +90,18 @@ npm run seed:force        # …and overwrite existing records with the seed valu
 npm run generate:types    # after changing a collection → src/payload-types.ts
 npm run generate:importmap   # after adding/changing admin components
 npm run migrate:create    # Postgres: migration after schema changes; `npm run migrate` on deploy
+npm run copy-to-vercel    # one-time: local DB → Neon + media/ → Vercel Blob (asks for 3 values; safe to re-run)
+npm run media:upload      # just the photos (BLOB_READ_WRITE_TOKEN set in the shell; safe to re-run)
 ```
+
+Deploying (Vercel for this site and `donation_sarvamangal`, test first; the API stays on the VPS):
+**`DEPLOY.md`**. On Vercel: `vercel.json` pins functions to Singapore (`sin1`, next to Neon — Neon
+has no Mumbai) and runs `payload migrate` before `next build` when a database is set.
+`src/lib/database-uri.ts` is the one place that picks the database: `DATABASE_URI`, else Neon's
+`DATABASE_URL` **on Vercel production only** (previews stay on seed content). `src/lib/site.ts`:
+`SITE_URL` = `NEXT_PUBLIC_SITE_URL`, else Vercel's production address (a `*.vercel.app` test copy links
+to itself), else the live domain; `INDEXABLE` is false on previews and on a production deployment
+still on `*.vercel.app` (robots.txt disallow + `noindex` meta in the root layout).
 
 ## Skills — use them
 
@@ -212,8 +223,13 @@ it, and is the single source of truth for its shape:
   3.92+ needs Node ≥ 24.22.1; this machine has 24.11. Upgrade Node first, then
   all Payload packages together. Next must stay within Payload's range (≥16.3.3 <17).
 - Content collections are publicly readable; everything else needs a signed-in
-  team member. Uploads go to `/media` on disk (git-ignored) — for serverless hosting add
-  `@payloadcms/storage-vercel-blob` or `@payloadcms/storage-s3` and move the files there.
+  team member. **Uploads**: `/media` on disk (git-ignored) locally; **Vercel Blob** when
+  `BLOB_READ_WRITE_TOKEN` is set (`@payloadcms/storage-vercel-blob` in `payload.config.ts`, Nov
+  2026). Photo URLs stay `/api/media/file/<name>` either way (Payload serves them), files sit at the
+  store's root under their own names, and `clientUploads` sends photos from the browser straight to
+  Blob (Vercel functions take ≤ 4.5 MB; the server still converts/resizes). `alwaysInsertFields`
+  gives Media its `prefix` / `_objectkey` columns with or without a token — keep it, or a copied
+  database won't match. The upload handler is pinned in the import map (`admin.dependencies`).
 - Site settings is a Payload global; any empty field falls back to `seed/content.ts`.
 - **Fundraising appeal** (global `fundraising-appeal`, admin → Homepage): counts money
   (₹) or things given out ("pouches distributed"), with an optional goal — with a goal
@@ -248,17 +264,14 @@ it, and is the single source of truth for its shape:
     their joined corners); dark mode uses a lighter crimson for text (`--sm-crimson-text`).
     Sign-in says "Sign in" (`i18n.translations`), has a "Back to the website" link
     (`afterLogin`); the first-account and password screens share its photo and card.
-  - **Production DB, first migration** (`npm run migrate:create`): it must also add Media's
-  `sizes_og_*` columns and Site settings' `payment_methods` table (Nov 2026), and create the
-  four Website text globals and the Site settings `identity_*` columns, and drop
-  `hero_inset_image` / `hero_inset_caption` (removed Nov 2026 — never rendered). Then
-  `npm run seed` to load the text. Adding drafts and roles
-    gives existing rows `_status = 'draft'` and `role = 'editor'` — every camp would vanish
-    and nobody would be an admin. Add to that migration:
-    `UPDATE events SET _status = 'published';` and `UPDATE users SET role = 'admin';`
-    (done by hand for the local DB, Nov 2026). The same migration creates the
-    `enquiries` table and the `policy-text` / `form-text` globals (all pushed to the local
-    DB in dev, Nov 2026).
+  - **Production DB** (Nov 2026): starts as a copy of the local DB (`npm run copy-to-vercel`,
+    `scripts/copy-to-vercel.mjs`: pg_dump → pg_restore, count check, Donate URL, photos — tested
+    against scratch databases, 29 Nov 2026; it refuses a target that already holds other content). `src/migrations/20261129_135606_baseline` is the whole
+    schema as of 29 Nov 2026; on a copied DB it skips itself (the tables exist) and is only recorded,
+    so the dump leaves out `payload_migrations` data. Vercel's build (`vercel.json`) runs
+    `payload migrate` when `DATABASE_URI` is set — production only; previews run on seed content.
+    **Schema change from now on:** edit the collection → `npm run migrate:create <name>` → commit
+    `src/migrations/` → deploy. Dev's automatic push never reaches production.
 - **Forms → Inbox** (collection `enquiries`, admin → Inbox): the volunteer, CSR and
   contact forms (`components/forms/EnquiryForms.tsx`, `useActionState`) post to the
   server action `submitEnquiry` in `src/lib/enquiries.ts`, which validates, drops bots

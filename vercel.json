@@ -1,0 +1,5 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["sin1"],
+  "buildCommand": "if [ -n \"$DATABASE_URI\" ] || { [ \"$VERCEL_ENV\" = production ] && [ -n \"$DATABASE_URL\" ]; }; then npm run migrate; fi && npm run build"
+}

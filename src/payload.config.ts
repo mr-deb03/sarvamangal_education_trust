@@ -4,6 +4,7 @@ import { fileURLToPath } from "url";
 import { postgresAdapter } from "@payloadcms/db-postgres";
 import { sqliteAdapter } from "@payloadcms/db-sqlite";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
+import { vercelBlobStorage } from "@payloadcms/storage-vercel-blob";
 import { buildConfig } from "payload";
 import sharp from "sharp";
 
@@ -17,15 +18,11 @@ import { copyGlobals } from "./payload/copy/globals";
 import { FundraisingAppeal } from "./payload/globals/FundraisingAppeal";
 import { LiveUpdates } from "./payload/globals/LiveUpdates";
 import { SiteSettings } from "./payload/globals/SiteSettings";
+import { databaseUri } from "./lib/database-uri";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
-/**
- * DATABASE_URI picks the database:
- *   postgres://…        → Postgres (production, and local dev with Postgres)
- *   file:./local.db     → SQLite file, for local dev without Postgres
- */
-const databaseUri = process.env.DATABASE_URI ?? "";
+// Which database: DATABASE_URI, or Neon's DATABASE_URL on Vercel production (see the file).
 const secret = process.env.PAYLOAD_SECRET ?? "";
 
 // Without a secret, admin logins can't be signed safely. Fail loudly instead of
@@ -33,6 +30,26 @@ const secret = process.env.PAYLOAD_SECRET ?? "";
 if (databaseUri && !secret) {
   throw new Error("PAYLOAD_SECRET is not set. Generate one: node -e \"console.log(crypto.randomBytes(32).toString('hex'))\"");
 }
+
+/**
+ * Uploads: Vercel Blob when BLOB_READ_WRITE_TOKEN is set (Vercel — its disk doesn't keep files),
+ * otherwise the media/ folder (local dev). Either way photos keep their /api/media/file/<name>
+ * address: Payload serves them from wherever they're stored, so the site, next/image's
+ * localPatterns and robots.txt don't change. Files sit at the store's root under their own
+ * names (no prefix), so `npm run media:upload` can copy media/ across as-is.
+ */
+const blobToken = process.env.BLOB_READ_WRITE_TOKEN || undefined;
+const storage = vercelBlobStorage({
+  enabled: Boolean(blobToken),
+  token: blobToken,
+  collections: { media: true },
+  // The browser sends photos straight to Blob: a Vercel function only accepts 4.5 MB, less
+  // than many phone photos. The server still fetches each one to convert it to WebP and resize.
+  clientUploads: true,
+  // Same Media columns (prefix, _objectKey) with or without a token, so a database copied
+  // from local dev matches production.
+  alwaysInsertFields: true,
+});
 
 const db = databaseUri.startsWith("file:")
   ? sqliteAdapter({ client: { url: databaseUri } })
@@ -67,6 +84,14 @@ export default buildConfig({
       },
     },
     dateFormat: "d MMM yyyy",
+    // Vercel Blob's browser-upload handler is only registered when a Blob token is set, but
+    // the import map is regenerated in local dev (no token): keep it listed so production has it.
+    dependencies: {
+      vercelBlobClientUploadHandler: {
+        path: "@payloadcms/storage-vercel-blob/client#VercelBlobClientUploadHandler",
+        type: "component",
+      },
+    },
   },
   // Plain words for the trust's volunteers.
   i18n: {
@@ -83,4 +108,5 @@ export default buildConfig({
   typescript: { outputFile: path.resolve(dirname, "payload-types.ts") },
   db,
   sharp,
+  plugins: [storage],
 });
