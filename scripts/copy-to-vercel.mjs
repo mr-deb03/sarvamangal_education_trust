@@ -19,6 +19,7 @@
  */
 import { spawnSync } from "node:child_process";
 import crypto from "node:crypto";
+import dns from "node:dns/promises";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -125,22 +126,48 @@ if (donateAnswer) {
   }
 }
 
+// ── Can this computer find Neon? ────────────────────────────────────────────
+// Some home routers / internet providers refuse to look up *.neon.tech names ("DNS operation
+// refused", seen on a 192.168.29.1 router, Nov 2026). Then ask Google / Cloudflare DNS instead and
+// connect to that address directly: libpq's `hostaddr` sets where to connect, while `host` still
+// names the server for TLS — Neon needs that name (SNI) to find the database.
+async function reachable(url) {
+  const u = new URL(url);
+  try {
+    await dns.lookup(u.hostname);
+    return url;
+  } catch {
+    const resolver = new dns.Resolver();
+    resolver.setServers(["8.8.8.8", "1.1.1.1"]);
+    let ip;
+    try {
+      [ip] = await resolver.resolve4(u.hostname);
+    } catch {
+      return stop(`Can't find ${u.hostname} — check the address you pasted, and your internet connection.`);
+    }
+    console.log(`\n  This computer's DNS won't look up ${u.hostname};\n  using the address from Google/Cloudflare DNS instead (${ip}).`);
+    u.searchParams.set("hostaddr", ip);
+    return u.toString();
+  }
+}
+const target = await reachable(targetUrl);
+
 // ── 1. The database ─────────────────────────────────────────────────────────
 const COUNTS = "SELECT concat_ws(' / ', (SELECT count(*) FROM media), (SELECT count(*) FROM events), (SELECT count(*) FROM users))";
 step("Checking the Neon database");
 const localCounts = query(localUrl, COUNTS);
-const alreadyHasSite = query(targetUrl, "SELECT to_regclass('public.media') IS NOT NULL") === "t";
+const alreadyHasSite = query(target, "SELECT to_regclass('public.media') IS NOT NULL") === "t";
 
 let copyNeeded = !alreadyHasSite;
 if (alreadyHasSite) {
-  const there = query(targetUrl, COUNTS);
+  const there = query(target, COUNTS);
   if (there === localCounts) {
     console.log(`  Already copied (photos / camps / users: ${there}) — going straight to the photos.`);
   } else if (there === "0 / 0 / 0") {
     // A deploy ran the migrations before this copy: the tables exist but hold nothing — no photo,
     // no camp, and no admin account, so nobody has signed in or edited anything. Safe to clear.
     console.log("  It has the website's tables but nothing in them (a deploy ran first) — clearing them for the copy.");
-    query(targetUrl, "DROP SCHEMA public CASCADE; CREATE SCHEMA public;");
+    query(target, "DROP SCHEMA public CASCADE; CREATE SCHEMA public;");
     copyNeeded = true;
   } else {
     stop(
@@ -169,10 +196,10 @@ if (copyNeeded) {
   }
 
   step("Copying the database — writing it to Neon (a note that schema \"public\" already exists is normal)");
-  spawnSync(tool("pg_restore"), ["--no-owner", "--no-privileges", "--dbname", targetUrl, dumpFile], { stdio: "inherit" });
+  spawnSync(tool("pg_restore"), ["--no-owner", "--no-privileges", "--dbname", target, dumpFile], { stdio: "inherit" });
   removeDump();
 
-  const copied = query(targetUrl, COUNTS);
+  const copied = query(target, COUNTS);
   if (copied !== localCounts) {
     stop(
       `The copy isn't complete (photos / camps / users: ${copied} in Neon, ${localCounts} here) — see the messages above.\n` +
@@ -183,7 +210,7 @@ if (copyNeeded) {
 }
 
 if (donateUrl) {
-  query(targetUrl, `UPDATE site_settings SET donate_url = '${donateUrl.replace(/'/g, "''")}'`);
+  query(target, `UPDATE site_settings SET donate_url = '${donateUrl.replace(/'/g, "''")}'`);
   console.log(`  ✓ Donate buttons now go to ${donateUrl}`);
 }
 
