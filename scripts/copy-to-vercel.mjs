@@ -2,8 +2,8 @@
  * Puts this computer's website content on Vercel, in one go:   npm run copy-to-vercel
  *
  * It asks for three things from the Vercel dashboard (DEPLOY.md):
- *   1. DATABASE_URL_UNPOOLED   Storage → the Neon database → ".env.local" tab
- *   2. BLOB_READ_WRITE_TOKEN   Storage → the Blob store    → ".env.local" tab
+ *   1. DATABASE_URL_UNPOOLED   } the website project → Settings → Environment Variables
+ *   2. BLOB_READ_WRITE_TOKEN   }   (added when the Neon database and the Blob store were connected)
  *   3. the donation app's address, e.g. https://donation-sarvamangal.vercel.app
  *
  * Then it:
@@ -99,9 +99,11 @@ async function ask(prompt) {
   const { value, done } = await lines.next();
   return done ? "" : pasted(value);
 }
-const targetUrl = await ask("\n1. Neon database: DATABASE_URL_UNPOOLED  (Vercel → Storage → the database → .env.local tab)\n> ");
+const targetUrl = await ask(
+  "\n1. Neon database: DATABASE_URL_UNPOOLED\n   (Vercel → the website project → Settings → Environment Variables → DATABASE_URL_UNPOOLED → reveal → copy)\n> ",
+);
 const token = await ask(
-  "\n2. Blob store: BLOB_READ_WRITE_TOKEN  (Vercel → Storage → the Blob store → .env.local tab)\n   Press Enter to skip the photos for now.\n> ",
+  "\n2. Blob store: BLOB_READ_WRITE_TOKEN\n   (same page → BLOB_READ_WRITE_TOKEN → reveal → copy). Press Enter to skip the photos for now.\n> ",
 );
 const donateAnswer = await ask(
   "\n3. Donation app address on Vercel, e.g. https://donation-sarvamangal.vercel.app\n   Press Enter to leave the Donate buttons as they are.\n> ",
@@ -129,17 +131,27 @@ step("Checking the Neon database");
 const localCounts = query(localUrl, COUNTS);
 const alreadyHasSite = query(targetUrl, "SELECT to_regclass('public.media') IS NOT NULL") === "t";
 
+let copyNeeded = !alreadyHasSite;
 if (alreadyHasSite) {
   const there = query(targetUrl, COUNTS);
-  if (there !== localCounts) {
+  if (there === localCounts) {
+    console.log(`  Already copied (photos / camps / users: ${there}) — going straight to the photos.`);
+  } else if (there === "0 / 0 / 0") {
+    // A deploy ran the migrations before this copy: the tables exist but hold nothing — no photo,
+    // no camp, and no admin account, so nobody has signed in or edited anything. Safe to clear.
+    console.log("  It has the website's tables but nothing in them (a deploy ran first) — clearing them for the copy.");
+    query(targetUrl, "DROP SCHEMA public CASCADE; CREATE SCHEMA public;");
+    copyNeeded = true;
+  } else {
     stop(
       `That database already has other content (photos / camps / users: ${there} there, ${localCounts} here).\n` +
         "  It may hold edits made on Vercel, so nothing was copied. To start over, empty it first —\n" +
         "  Neon's SQL editor: DROP SCHEMA public CASCADE; CREATE SCHEMA public;",
     );
   }
-  console.log(`  Already copied (photos / camps / users: ${there}) — going straight to the photos.`);
-} else {
+}
+
+if (copyNeeded) {
   // Deleted on every path below (process.exit skips `finally`): it contains the admin accounts.
   const dumpFile = path.join(os.tmpdir(), `sarvamangal-${Date.now()}.dump`);
   const removeDump = () => fs.rmSync(dumpFile, { force: true });

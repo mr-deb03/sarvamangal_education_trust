@@ -39,6 +39,16 @@ if (databaseUri && !secret) {
  * names (no prefix), so `npm run media:upload` can copy media/ across as-is.
  */
 const blobToken = process.env.BLOB_READ_WRITE_TOKEN || undefined;
+
+// On Vercel photos can only live in Blob, and Payload's Blob adapter needs the store's read-write
+// token (Vercel's newer OIDC-only connection isn't enough). Without it uploads would land on a disk
+// Vercel throws away and every photo would 404 — so stop the deploy and say how to fix it.
+if (process.env.VERCEL && databaseUri && !blobToken) {
+  throw new Error(
+    'BLOB_READ_WRITE_TOKEN is not set. In Vercel: Storage → Create Storage → Blob (Public), and when connecting it ' +
+      'to this project tick "Add a read-write token env var to this connection" — then redeploy. See DEPLOY.md, step 3.',
+  );
+}
 const storage = vercelBlobStorage({
   enabled: Boolean(blobToken),
   token: blobToken,

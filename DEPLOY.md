@@ -28,9 +28,21 @@ git push origin main
 
 1. **Create the project.** Go to **Add New → Project**, import **sarvamangal_education_trust**, then **Deploy**.
    - This first version shows the built-in sample content. That's expected.
-2. **Photo storage.** Open the project, then **Storage → Create → Blob**.
-   - Pick Singapore if asked for a region.
-   - Click **Connect**.
+2. **Photo storage (Vercel Blob).**
+   1. In the website project, open the **Storage** tab and click **Create Storage** (on some screens it's
+      **Create Database**).
+   2. In the list, pick **Blob**. It's Vercel's own storage, listed apart from database makers such as Neon and
+      Supabase.
+   3. Click **Continue** and set access to **Public**. Payload can't use Private, and this can't be changed later.
+   4. Region: **Singapore** (`sin1`) if offered. Name: `sarvamangal-media`.
+   5. When connecting it to the project, tick **"Add a read-write token env var to this connection"**.
+      - The website needs that `BLOB_READ_WRITE_TOKEN`. Without it the deploy stops with a message telling you to
+        add it.
+
+   **If you can't see Blob there:**
+   - Open the team's Storage page instead: Vercel's top menu → **Storage**, or `vercel.com/<your-team>/~/stores`.
+   - Create the store there. Then on its **Projects** tab use **Connect to Project**, pick the website, and tick the
+     same read-write token option.
 3. **Database.** Go to **Storage → Create Database → Neon**.
    - Region: **Singapore** (Neon has no Mumbai region). The website runs in Singapore too.
    - Choose Postgres 18 if it's offered.
@@ -45,9 +57,9 @@ git push origin main
 
    | It asks for | Where to find it |
    | --- | --- |
-   | `DATABASE_URL_UNPOOLED` | Vercel → Storage → your Neon database → **.env.local** tab |
-   | `BLOB_READ_WRITE_TOKEN` | Vercel → Storage → your Blob store → **.env.local** tab |
-   | the donation app's address | from step 2 |
+   | `DATABASE_URL_UNPOOLED` | website project → **Settings → Environment Variables** → reveal → copy |
+   | `BLOB_READ_WRITE_TOKEN` | the same page (it's there only if you ticked the read-write token option in step 2) |
+   | the donation app's address | from step 2 of "The donation app" |
 
    It copies your database (all content and the admin accounts) and checks the copy. It then points the Donate
    buttons at the test donation app and uploads the 1,725 photo files (about 172 MB, a few minutes). At the end it
