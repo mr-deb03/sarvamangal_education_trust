@@ -28,14 +28,20 @@ export function pageMetadata({
   /** "article" for a camp's write-up. */
   type?: "website" | "article";
 }): Metadata {
-  const share = image ?? identity.shareImage;
-  const images = [
-    {
-      url: absoluteUrl(share.src),
-      alt: share.alt,
-      ...(share.width && share.height ? { width: share.width, height: share.height } : {}),
-    },
-  ];
+  // The page's own photo, else the site-wide one — as the CMS's 1200×630 JPEG copy
+  // where there is one (not every app shows WebP link previews). No photo, no image tag.
+  const share = image?.src ? image : identity.shareImage;
+  const images = share.src
+    ? [
+        share.shareSrc
+          ? { url: absoluteUrl(share.shareSrc), alt: share.alt, width: 1200, height: 630 }
+          : {
+              url: absoluteUrl(share.src),
+              alt: share.alt,
+              ...(share.width && share.height ? { width: share.width, height: share.height } : {}),
+            },
+      ]
+    : undefined;
   return {
     title: absoluteTitle ? { absolute: title } : title,
     description,
@@ -75,8 +81,8 @@ export function organizationJsonLd(settings: SiteSettings) {
     name: identity.siteName,
     ...(identity.alternateNames.length > 0 ? { alternateName: identity.alternateNames } : {}),
     url: SITE_URL,
-    logo: absoluteUrl(identity.logo.src),
-    image: absoluteUrl(identity.shareImage.src),
+    ...(identity.logo.src ? { logo: absoluteUrl(identity.logo.src) } : {}),
+    ...(identity.shareImage.src ? { image: absoluteUrl(identity.shareImage.shareSrc ?? identity.shareImage.src) } : {}),
     description: identity.description,
     foundingDate: identity.foundingYear,
     email: contact.email,
@@ -153,7 +159,7 @@ export function eventJsonLd(e: CampEvent) {
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     isAccessibleForFree: true,
     ...(e.summary ? { description: e.summary } : {}),
-    ...(e.coverImage ? { image: [absoluteUrl(e.coverImage.src)] } : {}),
+    ...(e.coverImage ? { image: [absoluteUrl(e.coverImage.shareSrc ?? e.coverImage.src)] } : {}),
     location: {
       "@type": "Place",
       name: e.venue ?? formatPlace(e),

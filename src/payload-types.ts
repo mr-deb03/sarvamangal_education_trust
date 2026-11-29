@@ -311,6 +311,14 @@ export interface Media {
       filesize?: number | null;
       filename?: string | null;
     };
+    og?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
   };
 }
 /**
@@ -647,6 +655,16 @@ export interface MediaSelect<T extends boolean = true> {
               filesize?: T;
               filename?: T;
             };
+        og?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
       };
 }
 /**
@@ -905,6 +923,19 @@ export interface SiteSetting {
     | {
         platform: 'facebook' | 'instagram' | 'x' | 'linkedin' | 'youtube';
         url: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * What the donation page's checkout (Easebuzz) accepts, in order. Upload each logo as a photo; without one, the name shows instead. Change this if the Easebuzz account changes.
+   */
+  paymentMethods?:
+    | {
+        /**
+         * e.g. UPI — also read by screen readers
+         */
+        name: string;
+        logo?: (number | null) | Media;
         id?: string | null;
       }[]
     | null;
@@ -1950,6 +1981,13 @@ export interface SiteSettingsSelect<T extends boolean = true> {
     | {
         platform?: T;
         url?: T;
+        id?: T;
+      };
+  paymentMethods?:
+    | T
+    | {
+        name?: T;
+        logo?: T;
         id?: T;
       };
   updatedAt?: T;

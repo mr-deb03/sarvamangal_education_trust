@@ -18,7 +18,8 @@
 export type NavLink = { label: string; href: string };
 export type HeaderLink = NavLink & { showCauses: boolean };
 export type Plural = { one: string; other: string };
-export type CopyImage = { src: string; alt: string; width?: number; height?: number };
+/** A photo from the CMS. `src` is empty when none is uploaded — photos live only in the CMS. */
+export type CopyImage = { src: string; alt: string; width?: number; height?: number; shareSrc?: string };
 
 /** Linking an editor-set path: empty → the site's own fallback (e.g. WhatsApp). */
 export type OptionalLink = string;
@@ -155,10 +156,8 @@ export const defaultCopy = {
       intro: "Every camp runs on people. Here are three ways to be one of them.",
       volunteer: {
         image: {
-          src: "/images/blood-donation-camp.jpg",
+          src: "",
           alt: "Smiling donors give blood at a Sarvamangal blood donation camp",
-          width: 1600,
-          height: 1067,
         } as CopyImage,
         eyebrow: "Volunteer",
         title: "Give a morning to a camp",
@@ -276,10 +275,8 @@ export const defaultCopy = {
       title: "Wellbeing for all, since {foundingYear}",
       intro: "{siteName} is a Mumbai public charitable trust committed to lasting, positive change in the lives of the people most in need.",
       image: {
-        src: "/images/sarvamangal-free-health-checkup-camp-bhandup.jpg",
+        src: "",
         alt: "Doctors see patients under the Sarvamangal Education Trust banner at a free health check-up camp in Bhandup West",
-        width: 1280,
-        height: 853,
       } as CopyImage,
       imageCaption: "Free health check-up camp with Nidan Clinic, Bhandup West, 8 June 2025",
       name: {
@@ -314,10 +311,8 @@ export const defaultCopy = {
       title: "Give a morning to a camp",
       intro: "Society united, progress amplified. Every camp we run needs people — every extra pair of hands means more people seen.",
       image: {
-        src: "/images/world-environment-day-volunteers.jpg",
+        src: "",
         alt: "Young volunteers wearing Sarvamangal lanyards collect waste from shops on World Environment Day",
-        width: 1800,
-        height: 1351,
       } as CopyImage,
       rolesTitle: "What volunteers do",
       roles: [
@@ -755,13 +750,11 @@ export const defaultIdentity = {
   alternateNames: ["Sarvamangal Foundation", "SMET"],
   foundingYear: "2015",
   twitterHandle: "@sarvamangalorg",
-  logo: { src: "/brand/sarvamangal-logo.png", alt: "", width: 1600, height: 500 } as CopyImage,
-  mark: { src: "/brand/sarvamangal-mark.png", alt: "", width: 458, height: 458 } as CopyImage,
+  logo: { src: "", alt: "" } as CopyImage,
+  mark: { src: "", alt: "" } as CopyImage,
   shareImage: {
-    src: "/images/og-default.jpg",
+    src: "",
     alt: "Children at a Sarvamangal Education Trust notebook distribution hold up their new notebooks",
-    width: 1200,
-    height: 630,
   } as CopyImage,
   areaServed: ["Mumbai", "Maharashtra"],
   knowsAbout: [

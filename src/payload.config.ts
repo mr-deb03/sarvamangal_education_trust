@@ -47,7 +47,8 @@ export default buildConfig({
     importMap: { baseDir: path.resolve(dirname) },
     meta: {
       titleSuffix: " · Sarvamangal admin",
-      icons: [{ rel: "icon", type: "image/png", url: "/brand/sarvamangal-mark.png" }],
+      // The CMS logo mark (Site settings → Identity), via a fixed address that redirects to it.
+      icons: [{ rel: "icon", url: "/site-icon" }],
     },
     components: {
       // Labelled "Log out" buttons: always visible in the header, and in the

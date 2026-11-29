@@ -19,6 +19,8 @@ export type ImageRef = {
   height?: number;
   /** Focal point set in the admin, in percent. Used as object-position. */
   focalPoint?: { x: number; y: number };
+  /** A 1200×630 JPEG of the photo for link previews (the CMS's "og" size). */
+  shareSrc?: string;
 };
 
 export type CauseRef = {
@@ -29,7 +31,8 @@ export type CauseRef = {
 export type Cause = CauseRef & {
   tagline: string;
   summary: string;
-  image: ImageRef;
+  /** From the CMS only; a cause without one shows its colour block instead. */
+  image?: ImageRef;
   order: number;
 };
 
@@ -131,7 +134,8 @@ export type SiteSettings = {
     /** Words inside the headline that get the crimson accent underline. */
     highlightWords: string[];
     intro: string;
-    image: ImageRef;
+    /** The hero wall's large tile (Site settings → Homepage hero → Main photo). */
+    image?: ImageRef;
   };
   impactStats: ImpactStat[];
   notebookQuote: {
@@ -159,6 +163,8 @@ export type SiteSettings = {
     eightyGDate: string;
   };
   socials: { platform: SocialPlatform; url: string }[];
+  /** "Ways to pay" in the footer (Site settings → Links): name, and its logo from the CMS. */
+  paymentMethods: { name: string; logo?: ImageRef }[];
 };
 
 /** The current appeal (Payload global "fundraising-appeal"). */

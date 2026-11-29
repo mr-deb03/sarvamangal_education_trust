@@ -55,14 +55,16 @@ export function CauseGrid({
                 href={ROUTES.cause(cause.slug)}
                 className="group relative flex aspect-[4/5] flex-col justify-end overflow-hidden bg-ink-soft focus-visible:-outline-offset-[7px] sm:aspect-[4/3] lg:aspect-[16/10]"
               >
-                <Image
-                  src={cause.image.src}
-                  alt={cause.image.alt}
-                  fill
-                  sizes="50vw"
-                  className="object-cover transition-transform duration-[900ms] ease-out motion-safe:group-hover:scale-[1.04]"
-                  style={focalStyle(cause.image)}
-                />
+                {cause.image ? (
+                  <Image
+                    src={cause.image.src}
+                    alt={cause.image.alt}
+                    fill
+                    sizes="50vw"
+                    className="object-cover transition-transform duration-[900ms] ease-out motion-safe:group-hover:scale-[1.04]"
+                    style={focalStyle(cause.image)}
+                  />
+                ) : null}
                 <span aria-hidden className="absolute inset-0 bg-linear-to-t from-ink via-ink/45 to-ink/0" />
 
                 <div className="relative p-3.5 sm:p-8 lg:p-11">

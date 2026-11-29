@@ -189,6 +189,25 @@ export const SiteSettings: GlobalConfig = {
                 },
               ],
             },
+            {
+              name: "paymentMethods",
+              label: "Ways to pay (footer)",
+              type: "array",
+              labels: { singular: "Payment method", plural: "Payment methods" },
+              admin: {
+                description:
+                  "What the donation page's checkout (Easebuzz) accepts, in order. Upload each logo as a photo; without one, the name shows instead. Change this if the Easebuzz account changes.",
+              },
+              fields: [
+                {
+                  type: "row",
+                  fields: [
+                    { name: "name", type: "text", required: true, admin: { width: "40%", description: "e.g. UPI — also read by screen readers" } },
+                    { name: "logo", type: "upload", relationTo: "media", admin: { width: "60%" } },
+                  ],
+                },
+              ],
+            },
           ],
         },
       ],

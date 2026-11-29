@@ -43,6 +43,36 @@ touching any UI.
     Once the domain serves this app those URLs die — production must run on Payload
     (photos in Media + Blob storage), not on seed content.
 
+### Images: CMS only (owner's rule, Nov 2026)
+
+- **The repo holds no image files** — no `public/` folder, no `icon.png`. Every photo,
+  logo and icon is a Payload Media upload. Don't add image files to the repo.
+- **Media stores WebP** (`collections/Media.ts`: `formatOptions` WebP q80, originals
+  ≤ 1920 px — the widest `deviceSizes`), a WebP `thumbnail` (480 px), and an `og` size:
+  1200 × 630 **JPEG**, used only for link previews (not every app shows WebP previews).
+  `ImageRef.shareSrc` / `CopyImage.shareSrc` carry it; `pageMetadata` and the Event /
+  NGO JSON-LD prefer it. Visitors get AVIF/WebP from `next/image` either way.
+  All 578 existing uploads were converted in place (same ids) — 135 MB → 95 MB.
+- Where each image lives: hero photo, logo, footer mark (= favicon), default share
+  image and **payment logos** ("Ways to pay") in Site settings; cause photos, camp
+  covers/galleries, testimonial photos, supporter logos in their collections; page photos
+  (About, Volunteer, the homepage volunteer card) in Website text.
+- Every image is optional in the code: a missing one hides (header falls back to the
+  short name, a cause tile to its ink block). Built-in defaults have **no photos**
+  (`src: ""`), so with no database (seed mode) the site shows only the camp photos still
+  hosted on the old WordPress site.
+- Fixed addresses for things whose config can't read the CMS: `/site-icon`
+  (`app/(frontend)/site-icon/route.ts`) redirects to the logo mark — the admin's favicon
+  and its first-account screen use it. The admin sign-in background is the CMS hero
+  photo (`LoginIntro.tsx` sets `--sm-login-photo`).
+- A new database starts with **no images**: copy them from an existing one (database
+  dump + the `media/` folder, or the Blob store). `npm run seed` can only fetch camp
+  photos from the old WordPress site.
+- Seed fixes (Nov 2026): it no longer re-uploads a cover for a camp that exists (each run
+  used to add a duplicate — names ending in a year can't be matched once Payload
+  renumbers them, e.g. `…-2026` → `…-2028`), it matches earlier uploads saved as WebP or
+  with a `-1` suffix, and `seed:force` never overwrites a CMS photo with an empty one.
+
 ## Commands
 
 ```bash
@@ -165,8 +195,8 @@ it, and is the single source of truth for its shape:
   JSX text, string children in conditionals, and literal `aria-label` / `alt` /
   `title` / `placeholder` in `src/components` and `src/app/(frontend)`.
 - Stays in code on purpose: route paths and `#anchors`, date/number formatting and
-  joiners (" · ", " – "), schema.org enums, decorative `alt=""`, payment-method logos
-  (tied to the Easebuzz account), the GA snippet.
+  joiners (" · ", " – "), schema.org enums, decorative `alt=""`, the GA snippet.
+  (Payment logos moved to Site settings → Links → Ways to pay, Nov 2026.)
 
 - **Events come from the CMS.** Editors add a camp at /admin → save → the
   collection's afterChange hook (`src/payload/hooks/revalidate.ts`) calls
@@ -182,8 +212,8 @@ it, and is the single source of truth for its shape:
   3.92+ needs Node ≥ 24.22.1; this machine has 24.11. Upgrade Node first, then
   all Payload packages together. Next must stay within Payload's range (≥16.3.3 <17).
 - Content collections are publicly readable; everything else needs a signed-in
-  team member. Uploads go to `/media` on disk — for serverless hosting add
-  `@payloadcms/storage-vercel-blob` or `@payloadcms/storage-s3`.
+  team member. Uploads go to `/media` on disk (git-ignored) — for serverless hosting add
+  `@payloadcms/storage-vercel-blob` or `@payloadcms/storage-s3` and move the files there.
 - Site settings is a Payload global; any empty field falls back to `seed/content.ts`.
 - **Fundraising appeal** (global `fundraising-appeal`, admin → Homepage): counts money
   (₹) or things given out ("pouches distributed"), with an optional goal — with a goal
@@ -218,7 +248,8 @@ it, and is the single source of truth for its shape:
     their joined corners); dark mode uses a lighter crimson for text (`--sm-crimson-text`).
     Sign-in says "Sign in" (`i18n.translations`), has a "Back to the website" link
     (`afterLogin`); the first-account and password screens share its photo and card.
-  - **Production DB, first migration** (`npm run migrate:create`): it must also create the
+  - **Production DB, first migration** (`npm run migrate:create`): it must also add Media's
+  `sizes_og_*` columns and Site settings' `payment_methods` table (Nov 2026), and create the
   four Website text globals and the Site settings `identity_*` columns, and drop
   `hero_inset_image` / `hero_inset_caption` (removed Nov 2026 — never rendered). Then
   `npm run seed` to load the text. Adding drafts and roles
@@ -244,13 +275,23 @@ it, and is the single source of truth for its shape:
   seed in `seed/` → getter in `cms/index.ts` (`"use cache"` + tag) → map the
   collection to its tag in `src/payload/hooks/revalidate.ts` → Postgres:
   `npm run migrate:create`.
-- Donation payments happen on the separate app at
-  `donation.sarvamangaleducationtrust.org` (repo `sarvam_donation_management*`).
-  We only link to it; `donateHref()` adds `?amount=&cause=`, which that app
-  **does not read yet** — a small change there would pre-fill the amount.
-  That app takes payment through **Easebuzz**. The footer's "Ways to pay" band shows
+- Donation payments happen on the separate React app at
+  `donation.sarvamangaleducationtrust.org` (repo `donation_sarvamangal`, Nov 2026; it replaced
+  the donor pages of `sarvam_donation_management_frontend`; API + DB: `sarvam_donation_management`).
+  We only link to it; `donateHref()` adds `?amount=&cause=<slug>`, and that app pre-fills its
+  form with both (the donor can change them). Both the hero (`HeroGive`) and the Give section
+  send the tier's cause. Cause slugs must match that app's `src/lib/reference.ts` (CAUSES) —
+  add a cause there if you add one here. Local dev: Site settings → Donate URL →
+  `http://localhost:5173/` (set in the local DB, 23 Nov 2026; `httpsUrl` allows http://localhost
+  only when NODE_ENV isn't production). **Set it back to the https address before copying this
+  database to production.** A script change shows after one no-cache reload (Ctrl+Shift+R). That app takes payment through **Easebuzz**. The footer's "Ways to pay" band shows
   UPI, RuPay, Visa, Mastercard and net banking (confirmed by the owner, Nov 2026;
-  logos in `public/brand/payments/`) — change it if the Easebuzz account changes.
+  Site settings → Links → Ways to pay, logos as WebP uploads) — change it there if the
+  Easebuzz account changes.
+  **Not live yet (checked 23 Nov 2026):** that domain still serves the old DashLite portal, and the
+  test API lacks the app's `*_by_mobile` endpoints — so the Donate buttons land on the old portal.
+  Go-live steps (SQL, API files, `APP_PORTAL_BASE_DOMAIN`, Easebuzz webhook): `donation_sarvamangal`
+  README → "Deploy the API changes first" and "Deploy".
 
 ## SEO rules (non-negotiable)
 

@@ -11,6 +11,7 @@ type Media = {
   alt?: string | null;
   width?: number | null;
   height?: number | null;
+  sizes?: { og?: { url?: string | null } | null } | null;
 };
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -44,6 +45,7 @@ function toImage(raw: unknown, fallback: CopyImage): CopyImage {
     alt: m.alt?.trim() || fallback.alt,
     width: m.width ?? undefined,
     height: m.height ?? undefined,
+    shareSrc: m.sizes?.og?.url ?? undefined,
   };
 }
 

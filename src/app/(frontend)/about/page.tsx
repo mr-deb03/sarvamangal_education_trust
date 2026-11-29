@@ -52,7 +52,7 @@ export default async function AboutPage() {
         eyebrow={text.eyebrow}
         title={fill(text.title, vars)}
         intro={fill(text.intro, vars)}
-        image={{ ...text.image, caption: text.imageCaption }}
+        image={text.image.src ? { ...text.image, caption: text.imageCaption } : undefined}
       />
 
       <section aria-labelledby="believe-title" className="py-14 sm:py-20 lg:py-28">

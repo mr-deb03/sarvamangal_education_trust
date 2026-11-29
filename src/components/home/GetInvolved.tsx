@@ -31,15 +31,17 @@ export function GetInvolved({ settings, copy }: { settings: SiteSettings; copy: 
             <VolunteerLink
               href={volunteerHref}
               {...(isExternal(volunteerHref) ? external : {})}
-              className="group relative isolate flex h-full min-h-[20rem] flex-col justify-end overflow-hidden rounded-[1.75rem] p-5 text-white sm:min-h-[24rem] sm:p-8"
+              className="group relative isolate flex h-full min-h-[20rem] flex-col justify-end overflow-hidden rounded-[1.75rem] bg-ink p-5 text-white sm:min-h-[24rem] sm:p-8"
             >
-              <Image
-                src={volunteer.image.src}
-                alt={volunteer.image.alt}
-                fill
-                sizes="(min-width: 1024px) 56vw, 100vw"
-                className="-z-10 object-cover transition-transform duration-700 ease-out motion-safe:group-hover:scale-[1.03]"
-              />
+              {volunteer.image.src ? (
+                <Image
+                  src={volunteer.image.src}
+                  alt={volunteer.image.alt}
+                  fill
+                  sizes="(min-width: 1024px) 56vw, 100vw"
+                  className="-z-10 object-cover transition-transform duration-700 ease-out motion-safe:group-hover:scale-[1.03]"
+                />
+              ) : null}
               <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-ink via-ink/55 to-ink/0" />
               <p className="eyebrow text-marigold">{volunteer.eyebrow}</p>
               <h3 className="mt-1 max-w-md text-3xl font-semibold text-white sm:text-4xl">{volunteer.title}</h3>

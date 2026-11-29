@@ -20,12 +20,13 @@ export type HeroGiveText = {
 };
 
 /**
- * The giving box on the hero card: amount chips and the Donate link — a
- * general gift, not tied to one cause (the Give section further down explains
- * what each amount does).
+ * The giving box on the hero card: amount chips and the Donate link. No per-cause
+ * outcome line here (the Give section further down explains what each amount does),
+ * but the link carries the tier's cause as well as its amount: the donation app
+ * pre-fills both, and the donor can change either (Nov 2026).
  */
 export function HeroGive({ tiers, donateUrl, text }: { tiers: DonationTier[]; donateUrl: string; text: HeroGiveText }) {
-  const { selectedId, setSelectedId, selected, href } = useTierLink(tiers, donateUrl);
+  const { selectedId, setSelectedId, selected, href } = useTierLink(tiers, donateUrl, { withCause: true });
 
   return (
     <div>

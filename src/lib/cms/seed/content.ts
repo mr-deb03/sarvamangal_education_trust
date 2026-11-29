@@ -25,12 +25,6 @@ export const seedSettings: SiteSettings = {
     highlightWords: ["notebook", "doctor"],
     intro:
       "For over a decade our volunteers have run free camps across Maharashtra — medical check-ups, blood drives, notebooks for schoolchildren, career guidance for teenagers. Your gift keeps the next one free.",
-    image: {
-      src: "/images/children-notebook-distribution.jpg",
-      alt: "Children at a Sarvamangal notebook distribution hold up their new notebooks",
-      width: 1600,
-      height: 1341,
-    },
   },
   impactStats: [
     { value: "150+", label: "free camps and drives since 2015" },
@@ -69,6 +63,8 @@ export const seedSettings: SiteSettings = {
     { platform: "linkedin", url: "https://www.linkedin.com/company/sarvamangalorg/" },
     { platform: "youtube", url: "https://www.youtube.com/@Sarvamangalorg" },
   ],
+  // Confirmed by the owner, Nov 2026 (the Easebuzz checkout). Logos come from the CMS only.
+  paymentMethods: [{ name: "UPI" }, { name: "RuPay" }, { name: "Visa" }, { name: "Mastercard" }],
 };
 
 export const seedCauses: Cause[] = [
@@ -78,12 +74,6 @@ export const seedCauses: Cause[] = [
     tagline: "Care that comes to you",
     summary:
       "Free medical, orthopedic and bone-density check-ups, and blood donation drives — so problems are caught early, not when they hurt too much to ignore.",
-    image: {
-      src: "/images/free-medical-checkup-camp.jpg",
-      alt: "A doctor checks a woman’s blood pressure at a free Sarvamangal medical camp while others wait their turn",
-      width: 1600,
-      height: 1067,
-    },
     order: 1,
   },
   {
@@ -92,12 +82,6 @@ export const seedCauses: Cause[] = [
     tagline: "Tools, skills and confidence",
     summary:
       "Notebooks for schoolchildren, coding classes for kids, and seminars on exam anxiety and careers for teenagers working out what comes next.",
-    image: {
-      src: "/images/coding-with-kids.jpg",
-      alt: "Children gather around a volunteer at a computer during a Coding with Kids session",
-      width: 1441,
-      height: 1080,
-    },
     order: 2,
   },
   {
@@ -106,12 +90,6 @@ export const seedCauses: Cause[] = [
     tagline: "Cleaner streets, kinder neighbourhoods",
     summary:
       "Cleanliness and waste-management drives, tree plantation, and visits that bring care and company to children who need it most.",
-    image: {
-      src: "/images/world-environment-day-volunteers.jpg",
-      alt: "Young volunteers wearing Sarvamangal lanyards collect waste from shops on World Environment Day",
-      width: 1800,
-      height: 1351,
-    },
     order: 3,
   },
   {
@@ -120,12 +98,6 @@ export const seedCauses: Cause[] = [
     tagline: "Calm minds, steady hearts",
     summary:
       "Yoga, meditation and talks by mentors that help people find inner peace and purpose — including Prarambh, our volunteer training camps.",
-    image: {
-      src: "/images/yoga-day-session.jpg",
-      alt: "Rows of participants sit on mats during a Yoga Day session",
-      width: 1600,
-      height: 1200,
-    },
     order: 4,
   },
 ];
@@ -139,12 +111,6 @@ export const seedTestimonials: Testimonial[] = [
     role: "Co-founder, SITH Company",
     supporterSince: 2015,
     causeSlug: "education",
-    photo: {
-      src: "/images/testimonials/mahendra-dora.jpg",
-      alt: "Mahendra Dora, a Sarvamangal Education Trust supporter",
-      width: 400,
-      height: 400,
-    },
   },
   {
     id: "seed-samir-shinde",
@@ -154,12 +120,6 @@ export const seedTestimonials: Testimonial[] = [
     role: "Owner, Hayosha Insurance",
     supporterSince: 2017,
     causeSlug: "spirituality",
-    photo: {
-      src: "/images/testimonials/samir-shinde.jpg",
-      alt: "Samir Shinde, a Sarvamangal Education Trust supporter",
-      width: 400,
-      height: 400,
-    },
   },
   {
     id: "seed-rammani-gupta",
@@ -169,12 +129,6 @@ export const seedTestimonials: Testimonial[] = [
     role: "Sarvam Associates",
     supporterSince: 2020,
     causeSlug: "health",
-    photo: {
-      src: "/images/testimonials/rammani-gupta.jpg",
-      alt: "Rammani Gupta, a Sarvamangal Education Trust supporter",
-      width: 400,
-      height: 400,
-    },
   },
 ];
 
@@ -185,25 +139,21 @@ export const seedSupporters: Supporter[] = [
     id: "seed-sith",
     name: "SITH Company",
     url: "https://sith.co.in",
-    logo: { src: "/images/supporters/sith-company.png", alt: "SITH Company logo", width: 160, height: 160 },
   },
   {
     id: "seed-sarvam-associates",
     name: "Sarvam Associates",
     url: "https://sarvamassociates.com",
-    logo: { src: "/images/supporters/sarvam-associates.png", alt: "Sarvam Associates logo", width: 160, height: 160 },
   },
   {
     id: "seed-accenture",
     name: "Accenture",
     url: "https://www.accenture.com",
-    logo: { src: "/images/supporters/accenture.png", alt: "Accenture logo", width: 142, height: 155 },
   },
   {
     id: "seed-microsoft",
     name: "Microsoft",
     url: "https://www.microsoft.com/en-in",
-    logo: { src: "/images/supporters/microsoft.png", alt: "Microsoft logo", width: 156, height: 160 },
   },
 ];
 

@@ -19,20 +19,6 @@ async function Copyright({ template, siteName }: { template: string; siteName: s
   return <>{fill(template, { year: new Date().getFullYear(), siteName })}</>;
 }
 
-/**
- * How donors can pay on the donation app (Easebuzz checkout), confirmed by the
- * trust, Nov 2026. Logos: UPI and RuPay are the official marks (Wikimedia
- * Commons); Visa (Simple Icons path, Visa blue) and Mastercard (its two
- * circles) in their brand colours. Kept in code: only list what the checkout
- * really offers — change it with the Easebuzz account, not from /admin.
- */
-const paymentMarks = [
-  { src: "/brand/payments/upi.svg", alt: "UPI", width: 57, height: 20 },
-  { src: "/brand/payments/rupay.svg", alt: "RuPay", width: 61, height: 16 },
-  { src: "/brand/payments/visa.svg", alt: "Visa", width: 45, height: 15 },
-  { src: "/brand/payments/mastercard.svg", alt: "Mastercard", width: 35, height: 22 },
-];
-
 const linkClass = "inline-flex min-h-11 items-center hover:text-white hover:underline";
 const headingClass = "font-sans text-sm font-semibold tracking-[0.12em] text-white uppercase";
 
@@ -71,14 +57,16 @@ export function Footer({
             className="inline-flex items-center gap-3 rounded-md"
             aria-label={fill(a11y.homeLink, { siteName: identity.siteName })}
           >
-            <Image
-              src={identity.mark.src}
-              alt=""
-              width={identity.mark.width ?? 458}
-              height={identity.mark.height ?? 458}
-              sizes="48px"
-              className="size-12"
-            />
+            {identity.mark.src ? (
+              <Image
+                src={identity.mark.src}
+                alt=""
+                width={identity.mark.width ?? 458}
+                height={identity.mark.height ?? 458}
+                sizes="48px"
+                className="size-12"
+              />
+            ) : null}
             <span aria-hidden className="font-display text-xl leading-tight text-white">
               {footer.wordmarkTop}
               <span className="block font-sans text-sm font-normal tracking-[0.12em] text-ink-200 uppercase">
@@ -154,9 +142,23 @@ export function Footer({
             </span>
           </p>
           <ul aria-label={a11y.waysToPay} className="flex flex-wrap items-center gap-2">
-            {paymentMarks.map((mark) => (
-              <li key={mark.alt} className="flex h-9 items-center rounded-md bg-white px-3">
-                <Image src={mark.src} alt={mark.alt} width={mark.width} height={mark.height} unoptimized />
+            {/* How donors can pay on the donation app (Easebuzz checkout): Site settings → Links →
+                Ways to pay, logos from the CMS. A method without a logo shows its name. */}
+            {settings.paymentMethods.map((method) => (
+              <li key={method.name} className="flex h-9 items-center rounded-md bg-white px-3">
+                {method.logo ? (
+                  <Image
+                    src={method.logo.src}
+                    alt={method.name}
+                    width={method.logo.width ?? 160}
+                    height={method.logo.height ?? 56}
+                    sizes="72px"
+                    quality={75}
+                    className="h-5 w-auto"
+                  />
+                ) : (
+                  <span className="text-[0.8rem] font-semibold text-ink">{method.name}</span>
+                )}
               </li>
             ))}
             <li className="flex h-9 items-center gap-1.5 rounded-md bg-white px-3 text-[0.8rem] font-semibold text-ink">

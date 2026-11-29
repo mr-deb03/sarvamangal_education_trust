@@ -69,14 +69,19 @@ export function MobileNav({ causes, links, donateUrl, phone, logo, text }: Props
         className="m-0 h-dvh max-h-none w-screen max-w-none bg-white p-0 backdrop:bg-ink/40 open:flex open:flex-col lg:hidden"
       >
         <div className="flex h-16 shrink-0 items-center justify-between border-b border-line px-4 sm:px-6">
-          <Image
-            src={logo.src}
-            alt=""
-            width={logo.width ?? 1600}
-            height={logo.height ?? 500}
-            sizes="160px"
-            className="h-10 w-auto"
-          />
+          {/* The CMS logo; decorative here (the menu is named by its label). */}
+          {logo.src ? (
+            <Image
+              src={logo.src}
+              alt=""
+              width={logo.width ?? 1600}
+              height={logo.height ?? 500}
+              sizes="160px"
+              className="h-10 w-auto"
+            />
+          ) : (
+            <span />
+          )}
           <button
             type="button"
             autoFocus

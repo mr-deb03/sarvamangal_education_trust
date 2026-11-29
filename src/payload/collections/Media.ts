@@ -23,9 +23,23 @@ export const Media: CollectionConfig = {
     // Raster formats only: an SVG can carry script and is served from the admin's own origin.
     mimeTypes: ["image/jpeg", "image/png", "image/webp", "image/avif"],
     focalPoint: true,
-    // Keep originals a sensible size; next/image does the per-device resizing.
-    resizeOptions: { width: 2400, withoutEnlargement: true },
-    imageSizes: [{ name: "thumbnail", width: 480 }],
+    // Every upload is stored as WebP, no wider than the widest size the site draws
+    // (images.deviceSizes tops out at 1920); next/image does the per-device resizing.
+    resizeOptions: { width: 1920, withoutEnlargement: true },
+    formatOptions: { format: "webp", options: { quality: 80, effort: 5 } },
+    imageSizes: [
+      { name: "thumbnail", width: 480, formatOptions: { format: "webp", options: { quality: 75 } } },
+      // For link previews (WhatsApp, Facebook, LinkedIn): JPEG, because not every
+      // platform shows WebP previews. Visitors never download this one.
+      {
+        name: "og",
+        width: 1200,
+        height: 630,
+        position: "centre",
+        withoutEnlargement: false,
+        formatOptions: { format: "jpeg", options: { quality: 80, mozjpeg: true } },
+      },
+    ],
     adminThumbnail: "thumbnail",
   },
   fields: [

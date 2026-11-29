@@ -29,7 +29,7 @@ const onServer = () => false;
 type Tile = { kind: "camp"; photo: WallPhoto } | { kind: "feature"; image: ImageRef };
 
 /** Deal the camps across the rows like cards, so each row shows different ones. */
-function dealRows(photos: WallPhoto[], feature: ImageRef): Tile[][] {
+function dealRows(photos: WallPhoto[], feature?: ImageRef): Tile[][] {
   const rows: Tile[][] = ROWS.map(() => []);
   photos.forEach((photo, i) => rows[i % rows.length]?.push({ kind: "camp", photo }));
   // Every row gets the same number of camps (repeating a short row's own), so
@@ -40,7 +40,8 @@ function dealRows(photos: WallPhoto[], feature: ImageRef): Tile[][] {
     for (let i = 0; base.length > 0 && row.length < length; i++) row.push(base[i % base.length]!);
   }
   const second = rows[1];
-  second?.splice(Math.min(FEATURE_AT, second.length), 0, { kind: "feature", image: feature });
+  // The large tile is the CMS hero photo; without one, the wall is camp photos only.
+  if (feature) second?.splice(Math.min(FEATURE_AT, second.length), 0, { kind: "feature", image: feature });
   return rows;
 }
 
@@ -57,7 +58,7 @@ function dealRows(photos: WallPhoto[], feature: ImageRef): Tile[][] {
  * seamless, and only then does a row start to move. A row pauses under the
  * mouse; nothing moves for visitors who turn off motion.
  */
-export function HeroWall({ photos, feature }: { photos: WallPhoto[]; feature: ImageRef }) {
+export function HeroWall({ photos, feature }: { photos: WallPhoto[]; feature?: ImageRef }) {
   const ready = useSyncExternalStore(noSubscription, inBrowser, onServer);
   const rows = dealRows(photos, feature);
 

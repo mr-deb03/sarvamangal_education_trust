@@ -58,8 +58,8 @@ const nextConfig: NextConfig = {
     imageSizes: [32, 64, 128, 256, 384],
     // Next 16 requires an allowlist. Keep in sync with `quality` props.
     qualities: [70, 75, 80],
-    // Our own assets, and photos uploaded through Payload (served by this app).
-    localPatterns: [{ pathname: "/images/**" }, { pathname: "/brand/**" }, { pathname: "/api/media/file/**" }],
+    // Images come only from the CMS (Payload media, served by this app).
+    localPatterns: [{ pathname: "/api/media/file/**" }],
     remotePatterns: [
       // Old WordPress uploads, used by seed content and the seed script until the old site is retired.
       {

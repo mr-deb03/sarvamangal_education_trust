@@ -28,15 +28,20 @@ export function Header({ settings, causes, copy }: Props) {
     <header className="sticky top-0 z-40 border-b border-line/80 bg-white sm:bg-white/90 sm:backdrop-blur-md sm:supports-[backdrop-filter]:bg-white/80">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:h-[4.75rem] lg:px-8">
         <HomeLink className="shrink-0 rounded-md" aria-label={fill(a11y.homeLink, { siteName: identity.siteName })}>
-          {/* Not preloaded: on every page the real first image (hero, cover photo) needs the bandwidth more. */}
-          <Image
-            src={identity.logo.src}
-            alt=""
-            width={identity.logo.width ?? 1600}
-            height={identity.logo.height ?? 500}
-            sizes="160px"
-            className="h-10 w-auto lg:h-11"
-          />
+          {/* Not preloaded: on every page the real first image (hero, cover photo) needs the bandwidth more.
+              The logo comes from the CMS; without one, the short name stands in. */}
+          {identity.logo.src ? (
+            <Image
+              src={identity.logo.src}
+              alt=""
+              width={identity.logo.width ?? 1600}
+              height={identity.logo.height ?? 500}
+              sizes="160px"
+              className="h-10 w-auto lg:h-11"
+            />
+          ) : (
+            <span className="font-display text-xl font-semibold text-ink">{identity.shortName}</span>
+          )}
         </HomeLink>
 
         <nav aria-label={a11y.mainNav} className="hidden lg:block">

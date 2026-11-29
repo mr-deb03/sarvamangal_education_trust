@@ -50,15 +50,17 @@ export default async function VolunteerPage() {
 
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:gap-x-12 lg:gap-y-10 lg:px-8 lg:py-16">
         <section aria-labelledby="roles-title" className="lg:col-span-5">
-          <figure className="relative hidden aspect-[4/3] overflow-hidden rounded-[1.5rem] bg-paper-2 sm:block">
-            <Image
-              src={text.image.src}
-              alt={text.image.alt}
-              fill
-              sizes="(min-width: 1280px) 480px, (min-width: 1024px) 38vw, 100vw"
-              className="object-cover"
-            />
-          </figure>
+          {text.image.src ? (
+            <figure className="relative hidden aspect-[4/3] overflow-hidden rounded-[1.5rem] bg-paper-2 sm:block">
+              <Image
+                src={text.image.src}
+                alt={text.image.alt}
+                fill
+                sizes="(min-width: 1280px) 480px, (min-width: 1024px) 38vw, 100vw"
+                className="object-cover"
+              />
+            </figure>
+          ) : null}
           <h2 id="roles-title" className="text-2xl font-semibold sm:mt-8 sm:text-3xl">
             {text.rolesTitle}
           </h2>

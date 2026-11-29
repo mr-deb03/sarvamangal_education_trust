@@ -12,25 +12,30 @@ import { defaultIdentity } from "@/lib/cms/copy/defaults";
 async function trustName(payload?: Payload) {
   let siteName = defaultIdentity.siteName;
   let shortName = defaultIdentity.shortName;
+  let mark: string | undefined;
   try {
-    const settings = payload ? await payload.findGlobal({ slug: "site-settings", depth: 0 }) : null;
+    const settings = payload ? await payload.findGlobal({ slug: "site-settings", depth: 1 }) : null;
     siteName = settings?.identity?.siteName?.trim() || siteName;
     shortName = settings?.identity?.shortName?.trim() || shortName;
+    const m = settings?.identity?.mark;
+    mark = m && typeof m === "object" ? (m.sizes?.thumbnail?.url ?? m.url ?? undefined) : undefined;
   } catch {
     // Before the first migration the global may not exist yet — keep the built-in name.
   }
   // "Sarvamangal Education Trust" → "Sarvamangal" over "Education Trust".
   const rest = siteName.toLowerCase().startsWith(shortName.toLowerCase()) ? siteName.slice(shortName.length).trim() : "";
-  return { siteName, shortName, rest };
+  return { siteName, shortName, rest, mark };
 }
 
-function Mark({ size, preload = false }: { size: number; preload?: boolean }) {
+/** The round logo mark, from the CMS (Site settings → Identity → Footer mark). */
+function Mark({ src, size, preload = false }: { src?: string; size: number; preload?: boolean }) {
+  if (!src) return null;
   return (
     <Image
-      src="/brand/sarvamangal-mark.png"
+      src={src}
       alt=""
-      width={458}
-      height={458}
+      width={size * 2}
+      height={size * 2}
       preload={preload}
       sizes={`${size}px`}
       className="sm-brand__mark"
@@ -41,10 +46,10 @@ function Mark({ size, preload = false }: { size: number; preload?: boolean }) {
 
 /** Sign-in and password screens (admin.components.graphics.Logo): the full lockup, large. */
 export async function AdminLogo({ payload }: { payload?: Payload }) {
-  const { shortName, rest } = await trustName(payload);
+  const { shortName, rest, mark } = await trustName(payload);
   return (
     <div className="sm-brand sm-brand--large">
-      <Mark size={72} preload />
+      <Mark src={mark} size={72} preload />
       <div className="sm-brand__words">
         <strong className="sm-brand__name">{shortName}</strong>
         {rest ? <small className="sm-brand__sub">{rest}</small> : null}
@@ -55,10 +60,10 @@ export async function AdminLogo({ payload }: { payload?: Payload }) {
 
 /** Top-left of every admin page, linking to the dashboard (admin.components.graphics.Icon). */
 export async function AdminIcon({ payload }: { payload?: Payload }) {
-  const { shortName } = await trustName(payload);
+  const { shortName, mark } = await trustName(payload);
   return (
     <div className="sm-brand sm-brand--header">
-      <Mark size={32} />
+      <Mark src={mark} size={32} />
       <div className="sm-brand__words">
         <strong className="sm-brand__name">{shortName}</strong>
         <small className="sm-brand__tag">Admin</small>
@@ -69,11 +74,11 @@ export async function AdminIcon({ payload }: { payload?: Payload }) {
 
 /** Top of the side menu (admin.components.beforeNavLinks): the lockup and a way to the live site. */
 export async function NavBrand({ payload }: { payload?: Payload }) {
-  const { shortName, rest } = await trustName(payload);
+  const { shortName, rest, mark } = await trustName(payload);
   return (
     <div className="sm-nav-brand">
       <div className="sm-brand">
-        <Mark size={40} />
+        <Mark src={mark} size={40} />
         <div className="sm-brand__words">
           <strong className="sm-brand__name">{shortName}</strong>
           {rest ? <small className="sm-brand__sub">{rest}</small> : null}

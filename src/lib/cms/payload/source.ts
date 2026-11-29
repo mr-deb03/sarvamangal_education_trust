@@ -34,6 +34,7 @@ function toImage(media: MaybeMedia, fallbackAlt: string): ImageRef | undefined {
     height: media.height ?? undefined,
     focalPoint:
       media.focalX != null && media.focalY != null ? { x: media.focalX, y: media.focalY } : undefined,
+    shareSrc: media.sizes?.og?.url ?? undefined,
   };
 }
 
@@ -68,7 +69,8 @@ async function siteSettings(): Promise<SiteSettings> {
       headlineLines: pick(raw.heroHeadlineLines?.map((h) => h.line), s.hero.headlineLines),
       highlightWords: pick(raw.heroHighlightWords?.map((h) => h.word), s.hero.highlightWords),
       intro: pick(raw.heroIntro, s.hero.intro),
-      image: toImage(raw.heroImage, s.hero.image.alt) ?? s.hero.image,
+      // Photos come from the CMS only — no built-in fallback.
+      image: toImage(raw.heroImage, s.hero.eyebrow),
     },
     impactStats: pick(
       raw.impactStats?.map(({ value, label }) => ({ value, label })),
@@ -99,6 +101,10 @@ async function siteSettings(): Promise<SiteSettings> {
     socials: pick(
       raw.socials?.map(({ platform, url }) => ({ platform, url })),
       s.socials,
+    ),
+    paymentMethods: pick(
+      raw.paymentMethods?.map(({ name, logo }) => ({ name, logo: toImage(logo, name) })),
+      s.paymentMethods,
     ),
   };
 }

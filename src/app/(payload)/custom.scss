@@ -267,7 +267,8 @@ html[data-theme="dark"] {
 .template-minimal:has(.reset-password) {
   background:
     linear-gradient(160deg, rgb(23 25 59 / 0.92), rgb(23 25 59 / 0.72)),
-    url("/images/children-notebook-distribution.jpg") center / cover no-repeat;
+    // The photo is the CMS hero photo, set by LoginIntro.tsx (no images in the repo).
+    var(--sm-login-photo, none) center / cover no-repeat;
 
   .template-minimal__wrap {
     background: var(--theme-elevation-0);
@@ -303,7 +304,8 @@ html[data-theme="dark"] {
   width: 72px;
   height: 72px;
   margin-bottom: 1.25rem;
-  background: url("/brand/sarvamangal-mark.png") center / contain no-repeat;
+  // The CMS logo mark, via a fixed address (src/app/(frontend)/site-icon/route.ts).
+  background: url("/site-icon") center / contain no-repeat;
 }
 
 .create-first-user > h1 {

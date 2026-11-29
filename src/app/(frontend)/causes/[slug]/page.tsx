@@ -73,16 +73,18 @@ async function CauseContent({ params }: { params: PageProps<"/causes/[slug]">["p
   return (
     <>
       <section aria-labelledby="cause-title" className="on-ink relative isolate overflow-hidden">
-        <Image
-          src={cause.image.src}
-          alt={cause.image.alt}
-          fill
-          preload
-          quality={80}
-          sizes="100vw"
-          className="-z-10 object-cover"
-          style={focalStyle(cause.image)}
-        />
+        {cause.image ? (
+          <Image
+            src={cause.image.src}
+            alt={cause.image.alt}
+            fill
+            preload
+            quality={80}
+            sizes="100vw"
+            className="-z-10 object-cover"
+            style={focalStyle(cause.image)}
+          />
+        ) : null}
         <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-ink via-ink/75 to-ink/40" />
         <div className="mx-auto max-w-7xl px-4 pt-4 pb-12 sm:px-6 sm:pt-6 sm:pb-16 lg:px-8 lg:pb-20">
           <Breadcrumbs tone="dark" items={crumbs} label={copy.labels.accessibility.breadcrumb} />
@@ -137,15 +139,17 @@ async function CauseContent({ params }: { params: PageProps<"/causes/[slug]">["p
                     className="group flex h-full flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-line transition-shadow hover:shadow-[0_24px_44px_-30px_rgb(23_25_59/0.45)]"
                   >
                     <span className="relative block aspect-[16/9] bg-paper-2">
-                      <Image
-                        src={c.image.src}
-                        alt=""
-                        fill
-                        sizes="(min-width: 640px) 33vw, 100vw"
-                        quality={75}
-                        className="object-cover"
-                        style={focalStyle(c.image)}
-                      />
+                      {c.image ? (
+                        <Image
+                          src={c.image.src}
+                          alt=""
+                          fill
+                          sizes="(min-width: 640px) 33vw, 100vw"
+                          quality={75}
+                          className="object-cover"
+                          style={focalStyle(c.image)}
+                        />
+                      ) : null}
                     </span>
                     <span className="flex flex-1 items-center justify-between gap-3 p-5">
                       <span>

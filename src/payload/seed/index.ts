@@ -11,9 +11,7 @@
  *
  * Records are matched by slug / name / question, so re-running never duplicates.
  */
-import fs from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 
 import config from "@payload-config";
 import { getPayload, type Payload } from "payload";
@@ -33,8 +31,6 @@ import { seedEvents } from "@/lib/cms/seed/events";
 import type { CampEvent, ImageRef } from "@/lib/cms/types";
 
 const force = process.argv.slice(2).includes("force");
-/** The site's public/ folder, where the seed's local photos and logos live. */
-const publicDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../public");
 const context = { disableRevalidate: true };
 const MIME: Record<string, string> = {
   ".jpg": "image/jpeg",
@@ -108,12 +104,18 @@ async function fillStory(payload: Payload, id: number, e: CampEvent) {
   }
 }
 
-async function uploadImage(payload: Payload, image: ImageRef, name: string): Promise<number | null> {
+/** Uploads a photo into Media (stored as WebP). Images live only in the CMS, so a seed entry without one is skipped. */
+async function uploadImage(payload: Payload, image: ImageRef | undefined, name: string): Promise<number | null> {
+  if (!image?.src) return null;
   const ext = (path.extname(new URL(image.src, "http://local").pathname) || ".jpg").toLowerCase();
   const filename = `${name}${ext}`;
+  // An earlier upload may be stored as WebP ("x.jpg" → "x.webp"), and Payload adds "-1", "-2"…
+  // when a file of that name already sat on disk — match all of those, or each run duplicates it.
+  const names = [filename, `${name}.webp`, ...Array.from({ length: 9 }, (_, i) => `${name}-${i + 1}.webp`)];
   const existing = await payload.find({
     collection: "media",
-    where: { filename: { equals: filename } },
+    where: { filename: { in: names } },
+    sort: "createdAt",
     limit: 1,
     depth: 0,
   });
@@ -121,13 +123,11 @@ async function uploadImage(payload: Payload, image: ImageRef, name: string): Pro
 
   let data: Buffer;
   try {
-    if (/^https?:/.test(image.src)) {
-      const res = await fetch(image.src);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      data = Buffer.from(await res.arrayBuffer());
-    } else {
-      data = await fs.readFile(path.join(publicDir, image.src));
-    }
+    // Only remote photos (the old WordPress site): the repo holds no images.
+    if (!/^https?:/.test(image.src)) throw new Error("not a web address — images live only in the CMS");
+    const res = await fetch(image.src);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    data = Buffer.from(await res.arrayBuffer());
   } catch (err) {
     console.warn(`  ! could not load ${image.src}: ${err instanceof Error ? err.message : String(err)}`);
     return null;
@@ -179,7 +179,8 @@ async function seed(payload: Payload) {
       payload,
       "causes",
       { slug: { equals: c.slug } },
-      { title: c.title, slug: c.slug, tagline: c.tagline, summary: c.summary, order: c.order, image },
+      // Photos live only in the CMS: never send an empty one (seed:force would wipe the CMS photo).
+      { title: c.title, slug: c.slug, tagline: c.tagline, summary: c.summary, order: c.order, ...(image ? { image } : {}) },
       c.title,
     );
     if (id) causeIds[c.slug] = id;
@@ -187,7 +188,12 @@ async function seed(payload: Payload) {
 
   console.log(`Events (${seedEvents.length}, downloading photos and galleries from the old site)…`);
   for (const e of seedEvents) {
-    const cover = e.coverImage ? await uploadImage(payload, e.coverImage, `event-${e.slug}`) : null;
+    // A camp that's already in the CMS keeps its cover: uploading it again would only add
+    // a duplicate (names ending in a year can't be matched once Payload renumbers them).
+    const known = (await payload.find({ collection: "events", where: { slug: { equals: e.slug } }, limit: 1, depth: 0 })).docs[0];
+    const knownCover = known && typeof known.coverImage === "number" ? known.coverImage : null;
+    const cover =
+      knownCover && !force ? knownCover : e.coverImage ? await uploadImage(payload, e.coverImage, `event-${e.slug}`) : null;
     if (!cover) {
       stats.failed++;
       console.warn(`  ! skipped “${e.title}” (${e.startDate}): no cover photo`);
@@ -234,7 +240,7 @@ async function seed(payload: Payload) {
         role: t.role,
         supporterSince: t.supporterSince ?? null,
         cause: t.causeSlug ? causeIds[t.causeSlug] : null,
-        photo,
+        ...(photo ? { photo } : {}),
         order: (i + 1) * 10,
       },
       t.name,
@@ -246,7 +252,7 @@ async function seed(payload: Payload) {
       payload,
       "supporters",
       { name: { equals: s.name } },
-      { name: s.name, url: s.url ?? null, logo, order: (i + 1) * 10 },
+      { name: s.name, url: s.url ?? null, ...(logo ? { logo } : {}), order: (i + 1) * 10 },
       s.name,
     );
   }
@@ -290,7 +296,7 @@ async function seed(payload: Payload) {
         heroHeadlineLines: s.hero.headlineLines.map((line) => ({ line })),
         heroHighlightWords: s.hero.highlightWords.map((word) => ({ word })),
         heroIntro: s.hero.intro,
-        heroImage,
+        ...(heroImage ? { heroImage } : {}),
         impactStats: s.impactStats,
         notebookQuote: s.notebookQuote,
         donateUrl: s.donateUrl,
@@ -311,6 +317,9 @@ async function seed(payload: Payload) {
 async function toPayloadData(payload: Payload, value: unknown, name: string): Promise<unknown> {
   if (isImage(value)) {
     const image = value as CopyImage;
+    // Built-in copy has no photos (they live only in the CMS): send nothing, so a
+    // seed:force keeps whatever photo the CMS already has.
+    if (!image.src) return undefined;
     // Media needs a description even where the site shows the image decoratively (alt="").
     return uploadImage(payload, { ...image, alt: image.alt || `${defaultIdentity.siteName} ${name}` }, `copy-${name}`);
   }

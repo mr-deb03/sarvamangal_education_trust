@@ -43,8 +43,11 @@ const hindi = Mukta({
 
 export async function generateMetadata(): Promise<Metadata> {
   const { identity } = await getSiteSettings();
+  const share = identity.shareImage;
   return {
     metadataBase: new URL(SITE_URL),
+    // The favicon is the logo mark from the CMS (Site settings → Identity) — no icon files in the repo.
+    ...(identity.mark.src ? { icons: { icon: [{ url: identity.mark.src }], apple: [{ url: identity.mark.src }] } } : {}),
     title: { default: identity.homeTitle, template: `%s · ${identity.siteName}` },
     description: identity.description,
     applicationName: identity.siteName,
@@ -53,7 +56,7 @@ export async function generateMetadata(): Promise<Metadata> {
       type: "website",
       locale: "en_IN",
       siteName: identity.siteName,
-      images: [{ url: absoluteUrl(identity.shareImage.src), alt: identity.shareImage.alt }],
+      ...(share.src ? { images: [{ url: absoluteUrl(share.shareSrc ?? share.src), alt: share.alt }] } : {}),
     },
     twitter: { card: "summary_large_image", ...(identity.twitterHandle ? { site: identity.twitterHandle } : {}) },
     robots: {

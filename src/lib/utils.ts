@@ -11,9 +11,9 @@ export function focalStyle(image?: { focalPoint?: { x: number; y: number } }) {
 }
 
 /**
- * Link to the donation app. `amount` and `cause` are passed as query params;
- * the donation app does not read them yet (see CLAUDE.md), but they are
- * harmless and let analytics attribute which tier was picked.
+ * Link to the donation app (repo donation_sarvamangal). It pre-fills the form from
+ * `amount` (whole rupees) and `cause` (a cause slug: health, education, society,
+ * spirituality); the donor can change both. Unknown values are ignored there.
  */
 export function donateHref(base: string, opts: { amount?: number | null; cause?: string } = {}) {
   let url: URL;
