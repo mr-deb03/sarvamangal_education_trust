@@ -10,7 +10,9 @@ export function fill(template: string, vars: Vars = {}) {
   return template.replace(/\{(\w+)\}/g, (_, key: string) => {
     const value = vars[key];
     if (value == null) return "";
-    return typeof value === "number" ? value.toLocaleString("en-IN") : value;
+    if (typeof value !== "number") return value;
+    // Counts get Indian digit grouping (1,500); a year never does ("© 2026", not "© 2,026").
+    return key === "year" ? String(value) : value.toLocaleString("en-IN");
   });
 }
 

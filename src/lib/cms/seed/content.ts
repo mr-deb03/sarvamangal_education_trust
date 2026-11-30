@@ -121,14 +121,23 @@ export const seedTestimonials: Testimonial[] = [
     supporterSince: 2017,
     causeSlug: "spirituality",
   },
+  // CONFIRM: the next two quotes were drafted for the owner (Nov 2026), not given by the
+  // supporters — get each one's OK on the wording. Years are from the owner.
   {
-    id: "seed-rammani-gupta",
+    id: "seed-vishal-mehta",
     quote:
-      "With immense pride, I share my experience supporting Sarvamangal in their noble endeavour to promote health and well-being. At Sarvam Associates, we understand the significance of a healthy society and the positive ripple effects it creates. Their initiatives, from medical camps to health awareness programmes, are making a real impact in communities.",
-    name: "Rammani Gupta",
-    role: "Sarvam Associates",
-    supporterSince: 2020,
-    causeSlug: "health",
+      "What I respect most about Sarvamangal is how directly the help reaches people. A free health check-up, a blood donation drive, a notebook in the hands of a child who needed one — the volunteers show up, do the work and keep at it, camp after camp. That kind of steady commitment is rare, and at Nirman Associates we are proud to stand behind it.",
+    name: "Vishal Mehta",
+    role: "Nirman Associates",
+    supporterSince: 2019,
+  },
+  {
+    id: "seed-dakshesh-rairakhwada",
+    quote:
+      "Sarvamangal shows how much a group of committed volunteers can do for a neighbourhood. From free medical camps to cleanliness drives and seminars that help students face their exams with confidence, every programme is free and reaches the people who need it most. For all of us at DN Interio, supporting the trust is a simple way of giving back to the community we are part of.",
+    name: "Dakshesh Rairakhwada",
+    role: "DN Interio",
+    supporterSince: 2021,
   },
 ];
 

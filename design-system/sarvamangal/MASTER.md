@@ -26,7 +26,8 @@ Chosen by the owner after a study of ten fundraising sites (charity: water, Wats
 GiveDirectly, Kiva, Room to Read, CRY, Goonj, Milaap, Akshaya Patra, Rang De). Taken
 from them: honest photography over illustration (charity: water, Room to Read's
 mosaic of faces), giving inside the hero (GiveDirectly). Not taken: carousels,
-handwriting accents (CRY), generic icon grids.
+handwriting accents (CRY), generic icon grids — **except on phones**, where the owner asked for
+the hero to show one photo at a time like a carousel (30 Nov 2026; see "Phones" below).
 
 - **The wall** (`components/home/HeroWall.tsx` in the hero; `PhotoWall.tsx` tiles in the closing strip) — the cover photo of every past
   camp in the CMS, as tiles in a full-bleed grid with thin ink seams: 4×3 on phones,
@@ -38,6 +39,15 @@ handwriting accents (CRY), generic icon grids.
   trust's hero photo double-width in row 2. The server sends one copy of each row (a
   complete still wall); the browser adds the second copy for a seamless loop, then the
   row moves. A row pauses under the mouse; nothing moves under reduced motion.
+  **Phones (below `sm`, owner's call 30 Nov 2026): a one-photo carousel instead of the wall**
+  (`HeroCarousel` in `HeroWall.tsx`): the trust's hero photo, then the latest camps — 8 at most
+  — full width, cross-fading (0.7 s) every 5 s; swipe to change, tap opens the camp. Month +
+  camp title and position dots sit just above the hero card (which overlaps the photo's foot by
+  3.5rem); the hero photo has no caption. The clock starts only once the current and next
+  photos have loaded; only those are downloaded; it waits while off screen; no auto-advance
+  under reduced motion (swipe still works). Same height as the wall's phone frame (18rem), so
+  Donate stays on the first screen. Which of carousel/wall gets photos is decided in the
+  browser by width — a phone never downloads the wall's tiles.
   Tiles are decorative to screen readers and out of the tab order — the register
   lists the same camps as real links.
 - **The hero card** sits on the wall (left on desktop, overlapping the wall's foot on
@@ -45,7 +55,11 @@ handwriting accents (CRY), generic icon grids.
   tiers; a general gift, so no per-cause outcome line — owner's call), Donate, trust row. A caption bar
   under the wall says what the photos are: "Photos from our own camps — N on the
   register since YEAR."
-- **Causes** reuse the wall's grid: four edge-to-edge photos with the same seams.
+- **Causes** reuse the wall's grid: four edge-to-edge photos with the same seams. The tagline
+  above each title is **white, not marigold** (marigold vanished over warm, bright photos), and the
+  text block carries a soft ink text shadow (`text-shadow-md text-shadow-ink/70`). The photo keeps a
+  light shade (ink 60% at mid-height on tablet+, clear at the top): an ~80% shade was tried and
+  tinted the whole tile blue — the owner rejected it (Nov 2026).
 - **The closing strip** (FinalCta) brings the wall back as one row of the latest
   camps, ending in an empty dashed tile: the next camp ("Date being fixed", or the
   announced camp).
@@ -140,7 +154,7 @@ Scale: hero 2.4rem → 3.7rem; section H2 2.15rem → 3rem; body 17–20px, line
 - Container `max-w-7xl`, gutters 16/24/32px. Sections `py-20 lg:py-28`.
 - 12-column grid on desktop; text never wider than ~65ch.
 - **Phones first** (most visitors; audited at 360px, Nov 2026 — 19 screens → 15):
-  - The wall (4×3), the hero card overlapping its foot.
+  - The hero: one photo at a time (carousel, not the wall — owner, Nov 2026), the hero card overlapping its foot.
   - Causes: 2×2 photo tiles, title + camp count only.
   - Register: stats as compact rows; four latest camps.
   - Give: heading → 2×2 amount grid (the chosen amount's outcome below) → Donate →

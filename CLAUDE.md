@@ -342,7 +342,11 @@ it, and is the single source of truth for its shape:
   Hero wall: the server sends the frame (ink tiles); the photos are added once the page
   is interactive and wave in (`HeroWall` → `WallTile withImage`), so a dozen image
   downloads stay off the phone's critical path (homepage mobile 87 → 90). Tiles are
-  `fetchPriority="low"` and `prefetch={false}`; the header logo is not preloaded. The footer is NOT `.defer-render` (content-visibility made axe misread
+  `fetchPriority="low"` and `prefetch={false}`; the header logo is not preloaded.
+  **Phones get a one-photo carousel instead of the wall** (owner's call, 30 Nov 2026 —
+  `HeroCarousel` in `HeroWall.tsx`, rules in MASTER.md): same deferral (photos after
+  hydration), only the current + next photo downloaded, and the browser picks carousel or wall
+  by width, so neither downloads the other's photos. Re-measure mobile Lighthouse after deploy. The footer is NOT `.defer-render` (content-visibility made axe misread
   its contrast). The Donate bar fades (opacity), never slides — no layout shift.
 - **Fonts on the critical path: Inter + Fraunces only.** ₹ renders via `<Rupees>` in the
   system font (Inter/Fraunces list ₹ in their latin-ext files without drawing it, which
@@ -383,9 +387,13 @@ it, and is the single source of truth for its shape:
 - Live ticker: "300+ units of blood collected" came from the owner's message
   ("something like this") — confirm the real figure. 1,500+ pouches is confirmed.
 - Testimonial wording was lightly edited for grammar — get each supporter's OK.
-- Testimonial photos: added Nov 2026 from the owner's files (Rammani Gupta's cropped
-  to head and shoulders). Confirm each supporter is happy to have their photo shown.
-  New ones: admin → Testimonials → Photo; without one, the card shows initials.
+- **Vishal Mehta (Nirman Associates) and Dakshesh Rairakhwada (DN Interio)**: added 30 Nov 2026
+  in place of Rammani Gupta (removed, owner's call). Their quotes were **drafted for the owner,
+  not written by them** — each must approve the wording before launch. Supporter since: Vishal
+  2019, Dakshesh 2021 (from the owner). Dakshesh's photo is from the owner, cropped to head and
+  shoulders; Vishal has none (initials show).
+- Testimonial photos: added Nov 2026 from the owner's files. Confirm each supporter is happy to
+  have their photo shown. New ones: admin → Testimonials → Photo; without one, the card shows initials.
 - 80G no. ABGTS0900EF20241 (13 Sep 2024), reg. no. E-0038125 (GBR) and PAN
   ABGTS0900E were taken from the donation-receipt template.
 - Privacy policy: the old text gives +91 97022 46277 for privacy requests and the main

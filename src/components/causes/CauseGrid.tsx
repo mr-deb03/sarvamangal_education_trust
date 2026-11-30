@@ -65,10 +65,16 @@ export function CauseGrid({
                     style={focalStyle(cause.image)}
                   />
                 ) : null}
-                <span aria-hidden className="absolute inset-0 bg-linear-to-t from-ink via-ink/45 to-ink/0" />
+                {/* A light shade, so the photo stays bright (a heavy one tinted the whole tile blue).
+                    The text carries its own soft ink shadow instead, and the tagline is white, not
+                    marigold — marigold vanished over warm, bright photos (owner, Nov 2026). */}
+                <span
+                  aria-hidden
+                  className="absolute inset-0 bg-linear-to-t from-ink via-ink/45 to-ink/0 sm:from-5% sm:via-ink/60"
+                />
 
-                <div className="relative p-3.5 sm:p-8 lg:p-11">
-                  <p className="eyebrow hidden text-marigold sm:block">{cause.tagline}</p>
+                <div className="relative p-3.5 text-shadow-md text-shadow-ink/70 sm:p-8 lg:p-11">
+                  <p className="eyebrow hidden text-white sm:block">{cause.tagline}</p>
                   <Heading className="text-[1.45rem] leading-none font-semibold text-white sm:mt-2 sm:text-[2.4rem] lg:text-[3.2rem]">
                     {cause.title}
                   </Heading>
