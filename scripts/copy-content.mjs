@@ -1,20 +1,22 @@
 /**
- * Puts this computer's website content on Vercel, in one go:   npm run copy-to-vercel
+ * Copies this computer's website content — the CMS database (content, admin accounts) and,
+ * for Vercel, the photos — into a new, empty database, in one go:
  *
- * It asks for three things from the Vercel dashboard (DEPLOY.md):
- *   1. DATABASE_URL_UNPOOLED   } the website project → Settings → Environment Variables
- *   2. BLOB_READ_WRITE_TOKEN   }   (added when the Neon database and the Blob store were connected)
- *   3. the donation app's address, e.g. https://donation-sarvamangal.vercel.app
+ *   npm run copy-content        (also: npm run copy-to-vercel)
  *
- * Then it:
- *   - copies the local database (DATABASE_URI in .env.local) into Neon (pg_dump → pg_restore)
- *     and checks the copy has the same numbers of photos, camps and users;
- *   - points the copy's Donate buttons at the donation app;
- *   - uploads the photos in media/ to the Blob store (src/payload/scripts/upload-media.ts);
- *   - prints the PAYLOAD_SECRET to add in Vercel.
+ * It asks for three things:
+ *   1. the target database — Vercel: Neon's DATABASE_URL_UNPOOLED (DEPLOY.md);
+ *      VPS staging: the VPS database through an SSH tunnel (deploy/vps/STAGING.md)
+ *   2. Vercel only: the Blob store's BLOB_READ_WRITE_TOKEN, to upload the photos
+ *      (on the VPS the photos are copied as a folder instead — STAGING.md)
+ *   3. the donation app's address, for the copy's Donate buttons
+ *
+ * Then it copies the local database (DATABASE_URI in .env.local) with pg_dump → pg_restore,
+ * checks the copy has the same numbers of photos, camps and users, points the Donate buttons
+ * at the donation app, uploads the photos (Vercel), and prints a PAYLOAD_SECRET to use.
  *
  * Safe to run again. It never copies over a database that already has other content (so it
- * can't wipe edits made on Vercel); when the copy is already there it just finishes the photos.
+ * can't wipe edits made on the copy); when the copy is already there it just finishes the photos.
  * The dump file is deleted straight after use — it contains the admin accounts.
  */
 import { spawnSync } from "node:child_process";
@@ -26,6 +28,7 @@ import path from "node:path";
 import readline from "node:readline";
 
 const isWindows = process.platform === "win32";
+const EMPTY_IT = "DROP SCHEMA public CASCADE; CREATE SCHEMA public;";
 
 function stop(message) {
   console.error(`\n✗ ${message}\n`);
@@ -89,8 +92,8 @@ const pasted = (answer) =>
 
 // ── The three answers ───────────────────────────────────────────────────────
 console.log(`
-Copies this computer's website — content, admin accounts and photos — to Vercel.
-First create the Vercel project and connect a Neon database and a Blob store to it (DEPLOY.md).`);
+Copies this computer's website — content and admin accounts (and, for Vercel, the photos) —
+into a new, empty database. Vercel: DEPLOY.md · VPS staging: deploy/vps/STAGING.md`);
 
 // Answers are read from a queue of lines, so pasting several at once loses none.
 const rl = readline.createInterface({ input: process.stdin, output: process.stdout, terminal: false });
@@ -101,19 +104,24 @@ async function ask(prompt) {
   return done ? "" : pasted(value);
 }
 const targetUrl = await ask(
-  "\n1. Neon database: DATABASE_URL_UNPOOLED (with a prefix, it ends in …DATABASE_URL_UNPOOLED)\n   (Vercel → the website project → Settings → Environment Variables → reveal → copy)\n> ",
+  "\n1. The database to copy into:\n" +
+    "   Vercel: DATABASE_URL_UNPOOLED (the project's Settings → Environment Variables → reveal → copy)\n" +
+    "   VPS:    postgres://sarvamangal_staging:PASSWORD@localhost:15432/sarvamangal_staging (SSH tunnel open)\n> ",
 );
 const token = await ask(
-  "\n2. Blob store: BLOB_READ_WRITE_TOKEN\n   (same page → BLOB_READ_WRITE_TOKEN → reveal → copy). Press Enter to skip the photos for now.\n> ",
+  "\n2. Vercel only — the Blob store's BLOB_READ_WRITE_TOKEN, to upload the photos.\n" +
+    "   Press Enter to skip (VPS: the photos are copied as a folder instead).\n> ",
 );
 const donateAnswer = await ask(
-  "\n3. Donation app address on Vercel, e.g. https://donation-sarvamangal.vercel.app\n   Press Enter to leave the Donate buttons as they are.\n> ",
+  "\n3. The donation app's address for this copy's Donate buttons, e.g.\n" +
+    "   https://staging.donation.sarvamangaleducationtrust.org  or  https://donation-sarvamangal.vercel.app\n" +
+    "   Press Enter to leave them as they are.\n> ",
 );
 rl.close();
 
 if (!/^postgres(ql)?:\/\//.test(targetUrl)) stop("That isn't a database address — it starts with postgres://.");
 if (/-pooler\./.test(targetUrl)) stop("That's the pooled address. Paste DATABASE_URL_UNPOOLED (the one without “-pooler”).");
-if (databaseKey(targetUrl) === databaseKey(localUrl)) stop("That's this computer's database. Paste the Neon one.");
+if (databaseKey(targetUrl) === databaseKey(localUrl)) stop("That's this computer's own database. Paste the new one.");
 if (token && !/^vercel_blob_rw_[a-z\d]+_[a-z\d]+$/i.test(token)) stop("That isn't a Blob token — it starts with vercel_blob_rw_.");
 let donateUrl = "";
 if (donateAnswer) {
@@ -126,7 +134,7 @@ if (donateAnswer) {
   }
 }
 
-// ── Can this computer find Neon? ────────────────────────────────────────────
+// ── Can this computer find the database server? ─────────────────────────────
 // Some home routers / internet providers refuse to look up *.neon.tech names ("DNS operation
 // refused", seen on a 192.168.29.1 router, Nov 2026). Then ask Google / Cloudflare DNS instead and
 // connect to that address directly: libpq's `hostaddr` sets where to connect, while `host` still
@@ -154,7 +162,7 @@ const target = await reachable(targetUrl);
 
 // ── 1. The database ─────────────────────────────────────────────────────────
 const COUNTS = "SELECT concat_ws(' / ', (SELECT count(*) FROM media), (SELECT count(*) FROM events), (SELECT count(*) FROM users))";
-step("Checking the Neon database");
+step("Checking the new database");
 const localCounts = query(localUrl, COUNTS);
 const alreadyHasSite = query(target, "SELECT to_regclass('public.media') IS NOT NULL") === "t";
 
@@ -162,18 +170,18 @@ let copyNeeded = !alreadyHasSite;
 if (alreadyHasSite) {
   const there = query(target, COUNTS);
   if (there === localCounts) {
-    console.log(`  Already copied (photos / camps / users: ${there}) — going straight to the photos.`);
+    console.log(`  Already copied (photos / camps / users: ${there}) — nothing to do for the database.`);
   } else if (there === "0 / 0 / 0") {
     // A deploy ran the migrations before this copy: the tables exist but hold nothing — no photo,
     // no camp, and no admin account, so nobody has signed in or edited anything. Safe to clear.
     console.log("  It has the website's tables but nothing in them (a deploy ran first) — clearing them for the copy.");
-    query(target, "DROP SCHEMA public CASCADE; CREATE SCHEMA public;");
+    query(target, EMPTY_IT);
     copyNeeded = true;
   } else {
     stop(
       `That database already has other content (photos / camps / users: ${there} there, ${localCounts} here).\n` +
-        "  It may hold edits made on Vercel, so nothing was copied. To start over, empty it first —\n" +
-        "  Neon's SQL editor: DROP SCHEMA public CASCADE; CREATE SCHEMA public;",
+        "  It may hold edits made on that site, so nothing was copied. To start over, empty it first —\n" +
+        `  ${EMPTY_IT}  (Neon's SQL editor, or psql on the VPS)`,
     );
   }
 }
@@ -195,15 +203,16 @@ if (copyNeeded) {
     stop("pg_dump failed (see above).");
   }
 
-  step("Copying the database — writing it to Neon (a note that schema \"public\" already exists is normal)");
+  step("Copying the database — writing the copy (a note that schema \"public\" already exists is normal)");
   spawnSync(tool("pg_restore"), ["--no-owner", "--no-privileges", "--dbname", target, dumpFile], { stdio: "inherit" });
   removeDump();
 
+  // pg_restore reports harmless notices as errors too, so the counts decide whether it worked.
   const copied = query(target, COUNTS);
   if (copied !== localCounts) {
     stop(
-      `The copy isn't complete (photos / camps / users: ${copied} in Neon, ${localCounts} here) — see the messages above.\n` +
-        "  Empty the Neon database (SQL editor: DROP SCHEMA public CASCADE; CREATE SCHEMA public;) and run this again.",
+      `The copy isn't complete (photos / camps / users: ${copied} there, ${localCounts} here) — see the messages above.\n` +
+        `  Empty that database (${EMPTY_IT}) and run this again.`,
     );
   }
   console.log(`  ✓ Copied — photos / camps / users: ${copied}`);
@@ -214,7 +223,7 @@ if (donateUrl) {
   console.log(`  ✓ Donate buttons now go to ${donateUrl}`);
 }
 
-// ── 2. The photos ───────────────────────────────────────────────────────────
+// ── 2. The photos (Vercel Blob) ─────────────────────────────────────────────
 if (token) {
   step("Uploading the photos to the Blob store");
   const upload = spawnSync(process.execPath, [path.join("node_modules", "payload", "bin.js"), "run", "src/payload/scripts/upload-media.ts"], {
@@ -222,18 +231,18 @@ if (token) {
     // Only this upload sees the token — never put it in .env.local.
     env: { ...process.env, BLOB_READ_WRITE_TOKEN: token },
   });
-  if (upload.status !== 0) stop("Some photos didn't upload (see above). Run `npm run copy-to-vercel` again — it carries on where it stopped.");
+  if (upload.status !== 0) stop("Some photos didn't upload (see above). Run this again — it carries on where it stopped.");
 } else {
-  console.log("\n  Photos skipped — run this again with the Blob token to upload them.");
+  console.log("\n  Photos not uploaded. Vercel: run this again with the Blob token. VPS: copy the media folder (STAGING.md).");
 }
 
-// ── 3. What's left in Vercel ────────────────────────────────────────────────
+// ── 3. What's left ──────────────────────────────────────────────────────────
 console.log(`
-✓ Done. Last step, in Vercel → the website project → Settings → Environment Variables:
+✓ Done. Last step — the site's admin signing secret (keep the one you have if you set it before):
 
-    PAYLOAD_SECRET = ${crypto.randomBytes(32).toString("hex")}
+    PAYLOAD_SECRET=${crypto.randomBytes(32).toString("hex")}
 
-  Add it for Production (keep the one you have if you added it before), then
-  Deployments → … → Redeploy.
+  Vercel: the project's Settings → Environment Variables (Production), then Deployments → Redeploy.
+  VPS:    put it in .env.local on the server, then run deploy/vps/deploy-staging.sh.
 `);
 process.exit(0);

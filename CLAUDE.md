@@ -90,12 +90,21 @@ npm run seed:force        # …and overwrite existing records with the seed valu
 npm run generate:types    # after changing a collection → src/payload-types.ts
 npm run generate:importmap   # after adding/changing admin components
 npm run migrate:create    # Postgres: migration after schema changes; `npm run migrate` on deploy
-npm run copy-to-vercel    # one-time: local DB → Neon + media/ → Vercel Blob (asks for 3 values; safe to re-run)
+npm run copy-content      # one-time: local DB → a new empty DB (Neon, or the VPS via SSH tunnel) + photos to
+                          # Vercel Blob; asks for 3 values; safe to re-run (alias: copy-to-vercel)
 npm run media:upload      # just the photos (BLOB_READ_WRITE_TOKEN set in the shell; safe to re-run)
 ```
 
 Deploying (Vercel for this site and `donation_sarvamangal`, test first; the API stays on the VPS):
-**`DEPLOY.md`**. On Vercel: `vercel.json` pins functions to Singapore (`sin1`, next to Neon — Neon
+**`DEPLOY.md`**. **VPS staging** (Nov 2026): `deploy/vps/STAGING.md` — the website at
+`staging.sarvamangaleducationtrust.org` (pm2 `sarvamangal-staging` on 127.0.0.1:3200 behind Apache — in
+staging's **own** pm2 under Node 24, `PM2_HOME=~/.pm2-staging`, boot service `pm2-staging`; the VPS's API
+runs on an older nvm Node with its own pm2, which staging must never touch —
+its own Postgres DB `sarvamangal_staging`, photos in `media/` on disk — no Blob token), the donation
+app at `staging.donation.sarvamangaleducationtrust.org` (static `dist/`, test API). Redeploy:
+`bash deploy/vps/deploy-staging.sh` on the VPS. `INDEXABLE` (`src/lib/site.ts`) is true only when
+`SITE_URL` is the live domain or localhost, so staging says noindex; its Apache vhost also sends
+`X-Robots-Tag: noindex`. On Vercel: `vercel.json` pins functions to Singapore (`sin1`, next to Neon — Neon
 has no Mumbai) and builds with `scripts/vercel-build.mjs` (`payload migrate` when the deployment
 has a database, then `next build`). `src/lib/database-uri.ts` is the one place that picks the
 database — the site, Payload and that build script all import it: `DATABASE_URI`, else Neon's
@@ -268,8 +277,8 @@ it, and is the single source of truth for its shape:
     their joined corners); dark mode uses a lighter crimson for text (`--sm-crimson-text`).
     Sign-in says "Sign in" (`i18n.translations`), has a "Back to the website" link
     (`afterLogin`); the first-account and password screens share its photo and card.
-  - **Production DB** (Nov 2026): starts as a copy of the local DB (`npm run copy-to-vercel`,
-    `scripts/copy-to-vercel.mjs`: pg_dump → pg_restore, count check, Donate URL, photos — tested
+  - **Production DB** (Nov 2026): starts as a copy of the local DB (`npm run copy-content`,
+    `scripts/copy-content.mjs`: pg_dump → pg_restore, count check, Donate URL, photos — tested
     against scratch databases, 29 Nov 2026; it refuses a target that already holds other content). `src/migrations/20261129_135606_baseline` is the whole
     schema as of 29 Nov 2026; on a copied DB it skips itself (the tables exist) and is only recorded,
     so the dump leaves out `payload_migrations` data. Vercel's build (`vercel.json`) runs

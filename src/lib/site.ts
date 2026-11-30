@@ -22,14 +22,17 @@ export const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL || (vercelProductionHost ? `https://${vercelProductionHost}` : `https://${LIVE_HOST}`)
 ).replace(/\/$/, "");
 
+const siteHost = new URL(SITE_URL).hostname;
+
 /**
- * Whether search engines may index this deployment. Off Vercel: yes. On Vercel: only the
- * production deployment of a project that has its own domain — never a preview, and never a
- * production deployment still on *.vercel.app (a test copy mustn't compete with the real site).
+ * Whether search engines may index this deployment: only when it's served as the live site
+ * (sarvamangaleducationtrust.org or www.) — or from this computer, so a local Lighthouse run
+ * measures the real thing. Any other address — staging.…, a *.vercel.app copy — says noindex,
+ * and so does every Vercel preview. A copy mustn't compete with the real site in search.
  */
-export const INDEXABLE = process.env.VERCEL_ENV
-  ? process.env.VERCEL_ENV === "production" && !vercelProductionHost.endsWith(".vercel.app")
-  : true;
+export const INDEXABLE =
+  [LIVE_HOST, `www.${LIVE_HOST}`, "localhost", "127.0.0.1"].includes(siteHost) &&
+  (!process.env.VERCEL_ENV || process.env.VERCEL_ENV === "production");
 
 /** Route paths are tied to the files in src/app — never editable. */
 export const ROUTES = {

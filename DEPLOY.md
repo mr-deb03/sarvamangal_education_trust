@@ -1,5 +1,8 @@
 # Deploying to Vercel for testing
 
+> **Staging on the VPS instead** (staging.sarvamangaleducationtrust.org and
+> staging.donation.sarvamangaleducationtrust.org): see `deploy/vps/STAGING.md`.
+
 These steps put both sites on Vercel at their own `*.vercel.app` addresses.
 
 - **Nothing on the real domains changes.** `sarvamangaleducationtrust.org` and `donation.…` keep serving the

@@ -15,7 +15,8 @@
     "migrate:create": "payload migrate:create",
     "migrate": "payload migrate",
     "media:upload": "payload run src/payload/scripts/upload-media.ts",
-    "copy-to-vercel": "node scripts/copy-to-vercel.mjs"
+    "copy-content": "node scripts/copy-content.mjs",
+    "copy-to-vercel": "node scripts/copy-content.mjs"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.91.0",
