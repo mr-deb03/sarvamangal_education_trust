@@ -83,8 +83,11 @@ Supporter quotes as a horizontal slider (`TestimonialCarousel.tsx`): one card on
 one peeking in), two on tablets, three on desktop, all the same height. Below the cards: position
 dots (crimson pill for the current one) and round prev/next arrows (44px, ink on white, ink fill on
 hover) — on phones the arrows sit left, clear of the WhatsApp button. Swipe works without script
-(CSS scroll-snap). It moves on by itself every 6 s, looping, and waits while hovered, focused,
-after a touch (8 s), off screen, and always under reduced motion. Each card: the person's photo
+(CSS scroll-snap). **It keeps rotating** (owner: "keep the testimonials moving rotating"): one card
+every 5 s, always forward — after the last it carries on seamlessly into the first (copies of the
+first three cards, added in the browser only, aria-hidden + inert). It waits only while the mouse is
+over it, during keyboard focus (not after clicking an arrow), for 5 s after a swipe, while off
+screen, and never turns by itself under reduced motion. Each card: the person's photo
 (Testimonials → Photo in /admin) or their initials in crimson, ink or marigold, then the quote and
 "Supporter since". Each quote is in the page once, as a plain list.
 

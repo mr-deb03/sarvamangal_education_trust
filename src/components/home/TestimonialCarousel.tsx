@@ -1,14 +1,30 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import {
+  Children,
+  cloneElement,
+  isValidElement,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type FocusEvent,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 
 import { cn } from "@/lib/utils";
 
-/** How long each position stays before the carousel moves on by itself. */
-const AUTO_MS = 6000;
-/** After a touch, wait this long before moving on by itself again. */
-const TOUCH_HOLD_MS = 8000;
+/** How long each card stays before the carousel turns by itself. */
+const AUTO_MS = 5000;
+/** After a swipe on a phone, wait this long before turning by itself again. */
+const TOUCH_HOLD_MS = 5000;
+/** After a scroll stops for this long, a stop on the copies is swapped for the real cards. */
+const SETTLE_MS = 140;
+/** At most three cards show at once (desktop), so three copies make the loop seamless. */
+const COPIES = 3;
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
 function subscribeReduced(onChange: () => void) {
@@ -17,15 +33,20 @@ function subscribeReduced(onChange: () => void) {
   return () => list.removeEventListener("change", onChange);
 }
 const reducedNow = () => window.matchMedia(REDUCED_MOTION).matches;
-const notOnServer = () => false;
+const noSubscription = () => () => {};
+const inBrowser = () => true;
+const onServer = () => false;
 
 /**
- * The testimonials as a horizontal carousel (owner's call, 1 Dec 2026): one card on phones (the
- * next one peeking in), two on tablets, three on desktop. The cards are the server-rendered list
- * passed in as `children` — each testimonial is in the page once, and swiping works before (and
- * without) this script, thanks to CSS scroll-snap. This adds the arrows, the position dots and a
- * gentle auto-advance (every AUTO_MS, looping) that waits while the mouse is over it, while it has
- * keyboard focus, after a touch, while it's off screen, and always under reduced motion.
+ * The testimonials as a rotating carousel (owner's call, 1 Dec 2026): one card on phones (the next
+ * peeking in), two on tablets, three on desktop. It keeps turning, one card every AUTO_MS, always
+ * forward: after the last testimonial it carries on seamlessly into the first. That needs copies of
+ * the first cards after the last one — added in the browser only, hidden from screen readers and
+ * out of the tab order — so the page itself has each testimonial once, as a plain list (and swiping
+ * works without this script, through CSS scroll-snap).
+ *
+ * It waits only while the mouse is over it, while someone is moving through it with the keyboard,
+ * briefly after a swipe, while it's off screen — and never turns by itself under reduced motion.
  */
 export function TestimonialCarousel({
   count,
@@ -41,14 +62,22 @@ export function TestimonialCarousel({
 }) {
   const list = useRef<HTMLUListElement>(null);
   const touchTimer = useRef<number | undefined>(undefined);
+  const settleTimer = useRef<number | undefined>(undefined);
   const [index, setIndex] = useState(0);
-  // The last position the track can scroll to: cards minus the ones a screen shows at once.
-  const [maxIndex, setMaxIndex] = useState(0);
-  const [held, setHeld] = useState(false);
+  // Whether the cards don't all fit at once — only then is there anything to turn.
+  const [turns, setTurns] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [keyboard, setKeyboard] = useState(false);
+  const [touched, setTouched] = useState(false);
   const [inView, setInView] = useState(false);
-  const reduced = useSyncExternalStore(subscribeReduced, reducedNow, notOnServer);
+  const ready = useSyncExternalStore(noSubscription, inBrowser, onServer);
+  const reduced = useSyncExternalStore(subscribeReduced, reducedNow, onServer);
 
-  /** Card width + gap, and the index the track is scrolled to. */
+  const cards = Children.toArray(children).filter(isValidElement) as ReactElement<{ className?: string }>[];
+  // The copies that make the loop seamless (browser only, never in the server's HTML).
+  const copies = ready && count > 1 ? cards.slice(0, Math.min(COPIES, count)) : [];
+
+  /** Card width + gap. */
   const measure = useCallback(() => {
     const el = list.current;
     const items = el?.children;
@@ -56,35 +85,53 @@ export function TestimonialCarousel({
     const first = items[0] as HTMLElement;
     const step = (items[1] as HTMLElement).offsetLeft - first.offsetLeft;
     if (step <= 0) return null;
-    const perView = Math.max(1, Math.round(el.clientWidth / step));
-    return { el, first, step, max: Math.max(0, count - perView) };
-  }, [count]);
+    return { el, first, step, perView: Math.max(1, Math.round(el.clientWidth / step)) };
+  }, []);
 
-  const sync = useCallback(() => {
-    const m = measure();
-    if (!m) return;
-    setMaxIndex(m.max);
-    setIndex(Math.min(m.max, Math.round(m.el.scrollLeft / m.step)));
-  }, [measure]);
-
-  const goTo = useCallback(
-    (target: number) => {
+  const scrollToCard = useCallback(
+    (position: number, smooth: boolean) => {
       const m = measure();
-      if (!m) return;
-      const next = target > m.max ? 0 : target < 0 ? m.max : target;
-      const card = m.el.children[next] as HTMLElement | undefined;
-      if (!card) return;
-      m.el.scrollTo({ left: card.offsetLeft - m.first.offsetLeft, behavior: reduced ? "auto" : "smooth" });
+      const card = m?.el.children[position] as HTMLElement | undefined;
+      if (!m || !card) return;
+      m.el.scrollTo({ left: card.offsetLeft - m.first.offsetLeft, behavior: smooth && !reduced ? "smooth" : "auto" });
     },
     [measure, reduced],
   );
 
-  // Keep the dots right as the screen size changes.
+  /** Where the track is; a stop on the copies is swapped for the identical real cards. */
+  const settle = useCallback(() => {
+    const m = measure();
+    if (!m) return;
+    setTurns(count > m.perView);
+    const position = Math.round(m.el.scrollLeft / m.step);
+    if (position >= count) {
+      // Looks exactly the same — the jump can't be seen.
+      m.el.scrollTo({ left: (position - count) * m.step, behavior: "auto" });
+      setIndex(position - count);
+    } else {
+      setIndex(Math.max(0, position));
+    }
+  }, [count, measure]);
+
+  const onScroll = () => {
+    window.clearTimeout(settleTimer.current);
+    settleTimer.current = window.setTimeout(settle, SETTLE_MS);
+  };
+
+  const next = useCallback(() => scrollToCard(index + 1, true), [index, scrollToCard]);
+  const previous = () => {
+    if (index > 0) return scrollToCard(index - 1, true);
+    // From the first card back to the last: jump to the copy of the first, then step back.
+    if (copies.length === 0) return;
+    scrollToCard(count, false);
+    window.requestAnimationFrame(() => scrollToCard(count - 1, true));
+  };
+
   useEffect(() => {
     const el = list.current;
     if (!el) return;
-    sync();
-    const resize = new ResizeObserver(sync);
+    settle();
+    const resize = new ResizeObserver(settle);
     resize.observe(el);
     const view = new IntersectionObserver(([entry]) => setInView(entry?.isIntersecting ?? false));
     view.observe(el);
@@ -92,24 +139,27 @@ export function TestimonialCarousel({
       resize.disconnect();
       view.disconnect();
     };
-  }, [sync]);
+  }, [settle]);
 
-  useEffect(() => () => window.clearTimeout(touchTimer.current), []);
+  useEffect(
+    () => () => {
+      window.clearTimeout(touchTimer.current);
+      window.clearTimeout(settleTimer.current);
+    },
+    [],
+  );
 
-  // Move on by itself — the clock restarts after every move, by hand or not.
+  // Keep turning. The clock restarts after every move, by hand or not.
   useEffect(() => {
-    if (reduced || held || !inView || maxIndex === 0) return;
-    const timer = window.setTimeout(() => goTo(index >= maxIndex ? 0 : index + 1), AUTO_MS);
+    if (!ready || reduced || !turns || !inView || hovered || keyboard || touched) return;
+    const timer = window.setTimeout(next, AUTO_MS);
     return () => window.clearTimeout(timer);
-  }, [reduced, held, inView, maxIndex, index, goTo]);
+  }, [ready, reduced, turns, inView, hovered, keyboard, touched, next]);
 
-  const hold = () => {
-    window.clearTimeout(touchTimer.current);
-    setHeld(true);
-  };
-  const releaseLater = () => {
-    window.clearTimeout(touchTimer.current);
-    touchTimer.current = window.setTimeout(() => setHeld(false), TOUCH_HOLD_MS);
+  // Only keyboard focus holds it (clicking an arrow focuses the button too — that mustn't stop it).
+  const onFocus = (e: FocusEvent) => setKeyboard((e.target as HTMLElement).matches(":focus-visible"));
+  const onBlur = (e: FocusEvent) => {
+    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setKeyboard(false);
   };
 
   const button =
@@ -118,21 +168,32 @@ export function TestimonialCarousel({
   return (
     <div
       className="mt-8 sm:mt-12"
-      onMouseEnter={hold}
-      onMouseLeave={() => setHeld(false)}
-      onFocus={hold}
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHeld(false);
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={onFocus}
+      onBlur={onBlur}
+      onTouchStart={() => {
+        window.clearTimeout(touchTimer.current);
+        setTouched(true);
       }}
-      onTouchStart={hold}
-      onTouchEnd={releaseLater}
+      onTouchEnd={() => {
+        window.clearTimeout(touchTimer.current);
+        touchTimer.current = window.setTimeout(() => setTouched(false), TOUCH_HOLD_MS);
+      }}
     >
       <ul
         ref={list}
-        onScroll={sync}
+        onScroll={onScroll}
         className="relative -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto overscroll-x-contain px-4 pb-3 [scrollbar-width:none] sm:mx-0 sm:scroll-px-0 sm:px-0 lg:gap-5 [&::-webkit-scrollbar]:hidden"
       >
         {children}
+        {copies.map((card, i) =>
+          cloneElement(card as ReactElement<{ className?: string; "aria-hidden"?: boolean; inert?: boolean }>, {
+            key: `copy-${i}`,
+            "aria-hidden": true,
+            inert: true,
+          }),
+        )}
       </ul>
 
       {/* Always the same height, so nothing below moves when the controls appear. On phones the
@@ -140,11 +201,11 @@ export function TestimonialCarousel({
       <div
         className={cn(
           "mt-5 flex min-h-11 items-center justify-between gap-4 max-sm:flex-row-reverse",
-          maxIndex === 0 && "invisible",
+          !turns && "invisible",
         )}
       >
         <span aria-hidden className="flex items-center gap-1.5">
-          {Array.from({ length: maxIndex + 1 }, (_, i) => (
+          {Array.from({ length: count }, (_, i) => (
             <span
               key={i}
               className={cn(
@@ -155,10 +216,10 @@ export function TestimonialCarousel({
           ))}
         </span>
         <span className="flex gap-2">
-          <button type="button" className={button} aria-label={previousLabel} onClick={() => goTo(index - 1)}>
+          <button type="button" className={button} aria-label={previousLabel} onClick={previous}>
             <ChevronLeft aria-hidden className="size-5" />
           </button>
-          <button type="button" className={button} aria-label={nextLabel} onClick={() => goTo(index + 1)}>
+          <button type="button" className={button} aria-label={nextLabel} onClick={next}>
             <ChevronRight aria-hidden className="size-5" />
           </button>
         </span>
