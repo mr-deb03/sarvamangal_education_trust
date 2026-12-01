@@ -64,7 +64,10 @@ the hero to show one photo at a time like a carousel (30 Nov 2026; see "Phones" 
   camps, ending in an empty dashed tile: the next camp ("Date being fixed", or the
   announced camp).
 
-### The live band
+### The live band — removed (owner's call, 1 Dec 2026)
+
+The hero now sits straight under the header. Kept below for if it comes back
+(`components/home/LiveBar.tsx`; the admin global is hidden, not deleted).
 
 A 48px ink band under the header, above the wall: a crimson "● Live · updated 13 Nov"
 tag, then a slow ticker (≈75px/s) of running totals in marigold Fraunces figures with
@@ -74,14 +77,16 @@ TV-news vernacular, familiar to every visitor. Pauses on hover; no pause button
 (owner's call); under reduced motion it stands still and scrolls sideways. Screen
 readers get one plain list, not the moving copies.
 
-### Testimonial wall
+### Testimonial carousel (owner's call, 1 Dec 2026 — replaced the drifting wall)
 
-Supporter quotes in columns that drift slowly — up, down, up — each at its own speed
-(44s / 52s / 48s a loop), fading out at the top and bottom edges. A column pauses
-while hovered or touched. 3 columns on desktop, 2 on tablets; phones get a still swipe row instead. Each card:
-the person's photo (Testimonials → Photo in /admin) or their initials in crimson,
-ink or marigold, then the quote and "Supporter since". Screen readers get each quote
-once; under reduced motion the wall is replaced by a still grid.
+Supporter quotes as a horizontal slider (`TestimonialCarousel.tsx`): one card on phones (the next
+one peeking in), two on tablets, three on desktop, all the same height. Below the cards: position
+dots (crimson pill for the current one) and round prev/next arrows (44px, ink on white, ink fill on
+hover) — on phones the arrows sit left, clear of the WhatsApp button. Swipe works without script
+(CSS scroll-snap). It moves on by itself every 6 s, looping, and waits while hovered, focused,
+after a touch (8 s), off screen, and always under reduced motion. Each card: the person's photo
+(Testimonials → Photo in /admin) or their initials in crimson, ink or marigold, then the quote and
+"Supporter since". Each quote is in the page once, as a plain list.
 
 ### Floating WhatsApp
 

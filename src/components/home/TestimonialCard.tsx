@@ -8,7 +8,7 @@ import { cn, focalStyle } from "@/lib/utils";
 /** Brand colours for initials, given out in list order. */
 export const INITIALS_STYLES = ["bg-crimson text-white", "bg-ink text-white", "bg-marigold text-ink"];
 
-/** One supporter's quote. Shared by the still list (server) and the moving wall (browser). */
+/** One supporter's quote — a slide in the testimonial carousel (TestimonialCarousel). */
 export function TestimonialCard({
   t,
   tone,

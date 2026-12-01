@@ -250,9 +250,14 @@ it, and is the single source of truth for its shape:
   counting"). `getAppeal()` hides it unless switched on and complete, and after its
   end date; it renders between the register and the Give section
   (`components/home/Appeal.tsx`). There is deliberately **no seed appeal** — figures
-  only ever come from the trust. Switched off and cleared (Nov 2026): the pouch total
-  lives in the live ticker; turn the appeal on again when there's a goal to show.
-- **Live ticker** (global `live-updates`, admin → Homepage → Live updates ticker): the
+  only ever come from the trust. Switched off and cleared (Nov 2026); turn the appeal on again
+  when there's a goal to show. (The pouch total was in the live ticker, which is now removed —
+  so it shows nowhere on the site.)
+- **Live ticker — REMOVED from the homepage (owner's call, 1 Dec 2026).** Its admin global is
+  hidden (`admin.hidden`), its saved totals and `components/home/LiveBar.tsx` are kept, and the
+  dashboard's "Update the live ticker" action is gone. To bring it back: render `<LiveBar>` again
+  in `app/(frontend)/page.tsx` (see the comment there) and un-hide the global. What it was:
+  global `live-updates` (admin → Homepage → Live updates ticker), the
   scrolling "● Live" band under the header. Totals come from the trust ("1,500+ pouches
   given to students"; "updated" = the last save); `components/home/LiveBar.tsx` adds the
   latest camp and the camp count from Events (no next-camp item — owner's call). Pauses on hover (no pause
@@ -345,8 +350,10 @@ it, and is the single source of truth for its shape:
 - Old `/<slug>/` URLs (trailing slash) take two 308 hops (Next strips the slash first).
   Fine for ranking; collapsing them needs `skipTrailingSlashRedirect` + Proxy — not worth it.
 - Speed (phones first): below-the-fold sections use `.defer-render`
-  (`content-visibility: auto`); the testimonial wall is built in the browser on
-  tablet+ only (`TestimonialWall.tsx`), never repeated in the HTML; `images.deviceSizes`
+  (`content-visibility: auto`); the testimonials are a carousel (`TestimonialCarousel.tsx`, owner's
+  call 1 Dec 2026 — the drifting wall is gone), each quote in the HTML once, scroll-snap so swiping
+  needs no script; its prev/next labels are CMS text (Buttons & labels → accessibility), added by
+  migration `20261201_084157_testimonial_carousel_labels`; `images.deviceSizes`
   / `imageSizes` are trimmed; header and Donate bar have no blur on phones.
   Hero wall: the server sends the frame (ink tiles); the photos are added once the page
   is interactive and wave in (`HeroWall` → `WallTile withImage`), so a dozen image
@@ -399,8 +406,8 @@ it, and is the single source of truth for its shape:
 - **Vishal Mehta (Nirman Associates) and Dakshesh Rairakhwada (DN Interio)**: added 30 Nov 2026
   in place of Rammani Gupta (removed, owner's call). Their quotes were **drafted for the owner,
   not written by them** — each must approve the wording before launch. Supporter since: Vishal
-  2019, Dakshesh 2021 (from the owner). Dakshesh's photo is from the owner, cropped to head and
-  shoulders; Vishal has none (initials show).
+  2019, Dakshesh 2021 (from the owner). Both photos are from the owner (Vishal's added 1 Dec
+  2026), cropped square around the face for the round avatar.
 - Testimonial photos: added Nov 2026 from the owner's files. Confirm each supporter is happy to
   have their photo shown. New ones: admin → Testimonials → Photo; without one, the card shows initials.
 - 80G no. ABGTS0900EF20241 (13 Sep 2024), reg. no. E-0038125 (GBR) and PAN

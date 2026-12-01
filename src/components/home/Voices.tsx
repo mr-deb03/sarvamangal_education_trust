@@ -4,7 +4,7 @@ import { SectionIntro } from "@/components/ui/SectionIntro";
 import type { SiteCopy, Supporter, Testimonial } from "@/lib/cms/types";
 
 import { INITIALS_STYLES, TestimonialCard } from "./TestimonialCard";
-import { TestimonialWall } from "./TestimonialWall";
+import { TestimonialCarousel } from "./TestimonialCarousel";
 
 export function Voices({
   testimonials,
@@ -28,24 +28,23 @@ export function Voices({
         </SectionIntro>
 
         {testimonials.length > 0 ? (
-          <>
-            {/* The moving wall (tablet and up, built in the browser): columns drift up and down,
-                pausing under the mouse. Hidden under reduced motion. */}
-            <TestimonialWall
-              items={testimonials.map((t) => ({ t, tone: tones.get(t.id) }))}
-              supporterSince={text.supporterSince}
-            />
-
-            {/* Each testimonial once: what screen readers read, a still swipe row on phones,
-                and a still grid for visitors who turn off motion. */}
-            <ul className="-mx-4 mt-8 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto overscroll-x-contain px-4 pb-3 [scrollbar-width:none] sm:mx-0 sm:mt-12 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 motion-safe:sm:sr-only lg:grid-cols-3 lg:gap-5 [&::-webkit-scrollbar]:hidden">
-              {testimonials.map((t) => (
-                <li key={t.id} className="w-[86%] shrink-0 snap-start sm:w-auto">
-                  <TestimonialCard t={t} tone={tones.get(t.id)} supporterSince={text.supporterSince} />
-                </li>
-              ))}
-            </ul>
-          </>
+          // A carousel (owner's call, 1 Dec 2026): one card on phones, two on tablets, three on
+          // desktop; arrows, dots, swipe, and a gentle auto-advance. Each testimonial is in the
+          // page once, as a plain list — what screen readers and search engines read.
+          <TestimonialCarousel
+            count={testimonials.length}
+            previousLabel={copy.labels.accessibility.previousTestimonial}
+            nextLabel={copy.labels.accessibility.nextTestimonial}
+          >
+            {testimonials.map((t) => (
+              <li
+                key={t.id}
+                className="flex w-[86%] shrink-0 snap-start sm:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-2.5rem)/3)] [&>figure]:w-full"
+              >
+                <TestimonialCard t={t} tone={tones.get(t.id)} supporterSince={text.supporterSince} />
+              </li>
+            ))}
+          </TestimonialCarousel>
         ) : null}
 
         {supporters.length > 0 ? (

@@ -722,6 +722,8 @@ export const defaultCopy = {
       social: "{shortName} on {platform}",
       whatsappButton: "Chat with us on WhatsApp",
       whatsappClose: "Close the WhatsApp message",
+      previousTestimonial: "Previous testimonial",
+      nextTestimonial: "Next testimonial",
     },
   },
 };

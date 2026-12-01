@@ -1885,6 +1885,8 @@ export interface Label {
     social?: string | null;
     whatsappButton?: string | null;
     whatsappClose?: string | null;
+    previousTestimonial?: string | null;
+    nextTestimonial?: string | null;
   };
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -2770,6 +2772,8 @@ export interface LabelsSelect<T extends boolean = true> {
         social?: T;
         whatsappButton?: T;
         whatsappClose?: T;
+        previousTestimonial?: T;
+        nextTestimonial?: T;
       };
   updatedAt?: T;
   createdAt?: T;

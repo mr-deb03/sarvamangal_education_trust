@@ -327,35 +327,6 @@ html[data-donate-bar="shown"] .whatsapp-fab {
   }
 }
 
-/* ── Testimonial wall (components/home/Voices.tsx) ───────────────
- * Each column's track holds two identical copies and slides by one copy,
- * up or down, at its own speed. A column pauses while it's hovered or touched.
- * Under reduced motion the wall is hidden and a still grid shows instead.
- */
-@media (prefers-reduced-motion: no-preference) {
-  .voices-track {
-    animation: voices-scroll var(--voices-duration, 48s) linear infinite;
-  }
-
-  .voices-track[data-direction="down"] {
-    animation-direction: reverse;
-  }
-
-  .voices-col:hover .voices-track,
-  .voices-col:active .voices-track {
-    animation-play-state: paused;
-  }
-}
-
-@keyframes voices-scroll {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(-50%);
-  }
-}
-
 /* Below-the-fold homepage sections: the browser skips their layout and paint
    until they come near the screen, so the first screen paints sooner on slow
    phones. Content stays in the HTML (search engines, find-in-page, screen

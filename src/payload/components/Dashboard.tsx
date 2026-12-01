@@ -8,7 +8,6 @@ import {
   Inbox,
   IndianRupee,
   Layers,
-  Radio,
   Settings,
   UsersRound,
   type LucideIcon,
@@ -50,7 +49,7 @@ export async function TaskDashboard({ payload, user }: Props) {
       overrideAccess: true,
     });
 
-  const [next, latest, drafts, live, appeal, photos, volunteers, csr, messages] = await Promise.all([
+  const [next, latest, drafts, appeal, photos, volunteers, csr, messages] = await Promise.all([
     payload.find({
       collection: "events",
       where: { and: [published, { startDate: { greater_than_equal: startOfToday } }] },
@@ -73,7 +72,6 @@ export async function TaskDashboard({ payload, user }: Props) {
       limit: 4,
       depth: 0,
     }),
-    payload.findGlobal({ slug: "live-updates", depth: 0 }),
     payload.findGlobal({ slug: "fundraising-appeal", depth: 0 }),
     payload.count({ collection: "media" }),
     newEnquiry("volunteer"),
@@ -83,9 +81,6 @@ export async function TaskDashboard({ payload, user }: Props) {
 
   const nextCamp = next.docs[0];
   const latestCamp = latest.docs[0];
-  const totals = (live.counters ?? [])
-    .map((c) => `${c.value.toLocaleString("en-IN")}${c.plus ? "+" : ""} ${c.label}`)
-    .join(" · ");
   const firstName = user?.name?.trim().split(/\s+/)[0];
   const showAdmin = isAdmin(user);
   const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -132,12 +127,6 @@ export async function TaskDashboard({ payload, user }: Props) {
           title="Add a camp"
           text="Date, place, photo and what’s at the camp. Future dates appear in “Coming up”."
           primary
-        />
-        <Action
-          href={`${admin}/globals/live-updates`}
-          icon={Radio}
-          title="Update the live ticker"
-          text={totals ? `Now showing: ${totals}.` : "No totals yet. Add one, e.g. “1,500+ pouches given to students”."}
         />
         <Action
           href={`${admin}/globals/fundraising-appeal`}

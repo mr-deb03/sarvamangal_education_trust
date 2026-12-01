@@ -15,6 +15,9 @@ export const LiveUpdates: GlobalConfig = {
   label: "Live updates ticker",
   admin: {
     group: "Homepage",
+    // The band was removed from the homepage at the owner's request (1 Dec 2026). Hidden rather
+    // than deleted: the saved totals and the code stay, so it can come back (see app/(frontend)/page.tsx).
+    hidden: true,
     description:
       "Running totals shown in the scrolling “Live” band at the top of the homepage. Update a number and save — the site shows it straight away, with today’s date as “updated”. The latest camp and the camp count are added automatically.",
   },

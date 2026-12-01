@@ -8,7 +8,6 @@ import { Faq } from "@/components/home/Faq";
 import { GetInvolved } from "@/components/home/GetInvolved";
 import { GiveSection } from "@/components/home/GiveSection";
 import { Hero } from "@/components/home/Hero";
-import { LiveBar } from "@/components/home/LiveBar";
 import { Voices } from "@/components/home/Voices";
 import { FinalCta } from "@/components/sections/FinalCta";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -28,12 +27,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const { settings, causes, timeline, testimonials, supporters, donationTiers, faqs, appeal, liveUpdates, copy } =
+  const { settings, causes, timeline, testimonials, supporters, donationTiers, faqs, appeal, copy } =
     await getHomePageData();
 
   return (
     <>
-      <LiveBar live={liveUpdates} timeline={timeline} copy={copy} />
+      {/* The scrolling "● Live" band used to sit here; removed at the owner's request (1 Dec 2026).
+          To bring it back: <LiveBar live={liveUpdates} timeline={timeline} copy={copy} /> from
+          components/home/LiveBar, and un-hide the "Live updates ticker" global. */}
       <Hero settings={settings} timeline={timeline} tiers={donationTiers} copy={copy} />
       {/* Shown only while a camp is coming up. */}
       <UpcomingCamps events={timeline.upcoming} settings={settings} copy={copy} />

@@ -125,7 +125,16 @@ cd /var/www/donation_sarvamangal && bash deploy/vps/deploy-staging.sh
 If the website's build stops with `Killed`, the server ran out of memory. Add swap once, then run the script again:
 `fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile && echo '/swapfile none swap sw 0 0' >> /etc/fstab`
 
-**2. Point Apache at the two sites:**
+**2. HTTPS certificates first.** They need the DNS records from step 1 to work.
+
+This VPS's Apache listens on 443 (and 8088), **not on port 80**, so certbot's Apache mode can't do its check here. Its standalone mode runs its own little web server on the free port 80 instead, and renewals do the same:
+
+```bash
+certbot certonly --standalone -d staging.sarvamangaleducationtrust.org
+certbot certonly --standalone -d staging.donation.sarvamangaleducationtrust.org
+```
+
+**3. Then point Apache at the two sites.** Both are served over HTTPS on 443, like the other sites here. The config test runs first, so a mistake can't take the other sites down:
 
 ```bash
 cp /var/www/sarvamangal/deploy/vps/apache/staging.sarvamangaleducationtrust.org.conf /etc/apache2/sites-available/
@@ -134,16 +143,16 @@ a2ensite staging.sarvamangaleducationtrust.org staging.donation.sarvamangaleduca
 apache2ctl configtest && systemctl reload apache2
 ```
 
-**3. HTTPS, and start after a reboot.** The certificates need the DNS records from step 1 to work. The boot service is staging's own (`pm2-staging`), separate from the API's:
+**4. Start after a reboot.** The boot service is staging's own (`pm2-staging`), separate from the API's:
 
 ```bash
-certbot --apache -d staging.sarvamangaleducationtrust.org
-certbot --apache -d staging.donation.sarvamangaleducationtrust.org
-
 . ~/.nvm/nvm.sh && nvm use 24
 PM2_HOME=/root/.pm2-staging pm2 startup systemd --service-name pm2-staging
 PM2_HOME=/root/.pm2-staging pm2 save
+grep -E "^(Environment=PM2_HOME|PIDFile)" /etc/systemd/system/pm2-staging.service
 ```
+
+The last line must show `/root/.pm2-staging` on both lines. If it shows `/root/.pm2`, the service would start a second pm2 on the API's processes at the next reboot. That happens if `--hp` is added to the startup command. Fix both lines to `/root/.pm2-staging`, then run `systemctl daemon-reload`.
 
 ## 6. Check
 
