@@ -11,7 +11,7 @@ import sharp from "sharp";
 import { Causes } from "./payload/collections/Causes";
 import { Enquiries } from "./payload/collections/Enquiries";
 import { Events } from "./payload/collections/Events";
-import { DonationTiers, Faqs, Supporters, Testimonials } from "./payload/collections/Homepage";
+import { Banners, DonationTiers, Faqs, Supporters, Testimonials } from "./payload/collections/Homepage";
 import { Media } from "./payload/collections/Media";
 import { Users } from "./payload/collections/Users";
 import { copyGlobals } from "./payload/copy/globals";
@@ -109,7 +109,7 @@ export default buildConfig({
       en: { authentication: { login: "Sign in", logOut: "Log out" } },
     },
   },
-  collections: [Events, Causes, Media, DonationTiers, Testimonials, Supporters, Faqs, Enquiries, Users],
+  collections: [Events, Causes, Media, Banners, DonationTiers, Testimonials, Supporters, Faqs, Enquiries, Users],
   globals: [SiteSettings, FundraisingAppeal, LiveUpdates, ...copyGlobals],
   editor: lexicalEditor(),
   secret,

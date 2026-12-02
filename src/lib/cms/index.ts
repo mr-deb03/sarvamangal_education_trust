@@ -90,6 +90,14 @@ export async function getCause(slug: string) {
   return causes.find((c) => c.slug === slug) ?? null;
 }
 
+/** The homepage's rotating banners (finished banner pictures), in their admin order. */
+export async function getBanners() {
+  "use cache";
+  cacheTag(CMS_TAGS.all, CMS_TAGS.banner);
+  cacheLife("max");
+  return source.banners();
+}
+
 export async function getTestimonials() {
   "use cache";
   cacheTag(CMS_TAGS.all, CMS_TAGS.testimonial);
@@ -159,11 +167,12 @@ export async function getCopy() {
 }
 
 export async function getHomePageData(): Promise<HomePageData> {
-  const [settings, causes, timeline, testimonials, supporters, donationTiers, faqs, appeal, liveUpdates, copy] =
+  const [settings, causes, timeline, banners, testimonials, supporters, donationTiers, faqs, appeal, liveUpdates, copy] =
     await Promise.all([
       getSiteSettings(),
       getCauses(),
       getEventTimeline(),
+      getBanners(),
       getTestimonials(),
       getSupporters(),
       getDonationTiers(),
@@ -172,7 +181,7 @@ export async function getHomePageData(): Promise<HomePageData> {
       getLiveUpdates(),
       getCopy(),
     ]);
-  return { settings, causes, timeline, testimonials, supporters, donationTiers, faqs, appeal, liveUpdates, copy };
+  return { settings, causes, timeline, banners, testimonials, supporters, donationTiers, faqs, appeal, liveUpdates, copy };
 }
 
 export type * from "./types";

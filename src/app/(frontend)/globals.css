@@ -26,6 +26,9 @@
   --color-line: #e3e8f1;
   --color-pencil: #6b7088;
 
+  /* Cream: the homepage banners' panel colour (the owner's designs, Dec 2026) — their placeholder, and the text panel on phones. */
+  --color-cream: #fdf6e0;
+
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -187,6 +190,34 @@
     text-decoration-color: var(--color-crimson);
     text-underline-offset: 0.14em;
   }
+}
+
+/* ── Homepage banners on phones (components/home/HeroBanners.tsx) ──
+ * Under 640px a banner is its photo over a cream panel of real text. The panel's
+ * top edge slants across the photo's foot with the designs' thin crimson rule:
+ * the rule is a 5px band along the slant (::before), tucked 1px under the panel
+ * (a red layer under the whole panel would show as a hairline at its edges).
+ * Set as plain CSS: unlayered rules beat Tailwind's layered utilities, so no
+ * position/margin utilities go on these two elements.
+ */
+.banner-mobile-edge {
+  --slant: 1.5rem;
+  position: relative;
+  margin-top: calc(-1 * var(--slant));
+}
+
+.banner-mobile-edge::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-crimson);
+  clip-path: polygon(0 var(--slant), 100% 0, 100% 5px, 0 calc(var(--slant) + 5px));
+}
+
+.banner-mobile-panel {
+  position: relative;
+  background: var(--color-cream);
+  clip-path: polygon(0 calc(var(--slant) + 4px), 100% 4px, 100% 100%, 0 100%);
 }
 
 /* ── Floating WhatsApp (components/layout/WhatsAppChat.tsx) ─────

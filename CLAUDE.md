@@ -55,7 +55,7 @@ touching any UI.
   All 578 existing uploads were converted in place (same ids) — 135 MB → 95 MB.
 - Where each image lives: hero photo, logo, footer mark (= favicon), default share
   image and **payment logos** ("Ways to pay") in Site settings; cause photos, camp
-  covers/galleries, testimonial photos, supporter logos in their collections; page photos
+  covers/galleries, **homepage banner photos**, testimonial photos, supporter logos in their collections; page photos
   (About, Volunteer, the homepage volunteer card) in Website text.
 - Every image is optional in the code: a missing one hides (header falls back to the
   short name, a cause tile to its ink block). Built-in defaults have **no photos**
@@ -170,7 +170,7 @@ src/payload/             collections, globals/, hooks/revalidate, fields, valida
 src/payload-types.ts     generated
 src/components/
   layout/   header, footer, mobile menu (<dialog>), Donate bar, WhatsApp chat
-  ui/       buttons, breadcrumbs, Reveal, Rupees, LangText, Fill, WhenNear…
+  ui/       buttons, breadcrumbs, Carousel, Reveal, Rupees, LangText, Fill, WhenNear…
   events/   RegisterEntry, RegisterList, UpcomingCamps (Ticket), Countdown — used on several pages
   causes/   CauseGrid (homepage + /causes)
   sections/ FinalCta, PhotoWall (WallTile) — shared closing section and wall tiles
@@ -230,8 +230,34 @@ it, and is the single source of truth for its shape:
   scheduled): a free-entry ticket with a live countdown (`Countdown.tsx`, computed in
   the browser), Add to calendar / Directions / WhatsApp share (`lib/event-links.ts`),
   Volunteer and Help fund buttons, and the event's **"At the camp"** list
-  (`highlights`). The hero caption bar links to the next camp. The upcoming/past split
-  re-evaluates daily on its own.
+  (`highlights`). The upcoming/past split re-evaluates daily on its own.
+- **Homepage banners (owner's call, 2 Dec 2026 — replaced the photo-wall hero).** Collection
+  `banners` (admin → Homepage → Banners; editors can edit): **banner picture** (the owner's finished
+  design — photo, words and Donate Now button in one image), the banner's words typed out (headline,
+  its second part, the line under it — they become the picture's alt text), cause, order.
+  `components/home/HeroBanners.tsx` shows each picture edge to edge, from the header down to the next
+  section (owner: no white space around it), from 640px at least 37vw tall (capped at the screen
+  under the header; the extra height is cut from the picture's left, photo side — the words always
+  show whole). **Phones get their own design** (owner: "too small in mobile view"): the picture's
+  photo side in a 4:3 frame (same file, `object-left`) over a cream panel with the slanted crimson
+  rule, the banner's typed-out words as real text and a full-width Donate now (MASTER.md). Dots/arrows
+  on the picture (`Carousel controlsOver` + `controlsOverPosition`), the whole card a
+  link to `donateHref(donateUrl, { cause })`, turned by the shared
+  `components/ui/Carousel.tsx` (6 s); a banner without a picture isn't shown. (A rebuild as live
+  text — cream panel, slanted rule, text in `cqw` — was tried first the same day; the owner chose
+  the original pictures: "add the original ones".) The page's
+  `<h1>` is Site settings → Homepage hero → Headline, visually hidden; the other hero fields are
+  unused for now but kept, as are `Hero.tsx` / `HeroWall.tsx` / `HeroGive.tsx` and Homepage
+  sections → Hero text (none of it shown now; the "Indian citizens only" line came off the banner at the owner's request, 2 Dec 2026) — to bring the old
+  hero back, see the comment in `app/(frontend)/page.tsx`. Migration
+  `20261202_090540_homepage_banners`. The pictures are the owner's second set, 2400×770 (stored
+  1920×616 WebP in Media: `banner-meals-for-children`, `banner-stationery-kits-for-children`,
+  `banner-floor-mats-for-young-learners`). New banners: 1920×616 or larger, same shape, words big
+  enough to read at ~360px wide on a phone. `npm run seed` creates the banners' text only, so a new
+  database needs the pictures uploaded in /admin (local copies: those three in `media/`).
+  **Replacing a file under the same name** (e.g. a script with `overwriteExistingFiles`) leaves
+  `next/image` and browsers serving the old picture from cache — give the new file a new name.
+  In `npm run dev`, a script's data changes show after one Ctrl+Shift+R (no-cache) reload.
 - Payload is pinned to **3.91.0** (every `@payloadcms/*` package must match):
   3.92+ needs Node ≥ 24.22.1; this machine has 24.11. Upgrade Node first, then
   all Payload packages together. Next must stay within Payload's range (≥16.3.3 <17).
@@ -264,7 +290,7 @@ it, and is the single source of truth for its shape:
   button — owner's call); still under reduced motion. No seed totals — figures only come from the trust.
 - **Admin panel** (/admin):
   - **Roles** (`src/payload/access.ts`): *admin* = everything; *editor* = camps, photos,
-    ticker, appeal, testimonials, supporters, FAQs. Site settings, causes, donation amounts
+    ticker, appeal, banners, testimonials, supporters, FAQs. Site settings, causes, donation amounts
     and team members are admin-only and hidden from editors' sidebar. Only admins can set
     a role; the first account is always an admin; accounts with no role count as admins.
   - **Drafts & history**: events have drafts ("Save draft" / "Publish changes"); the
@@ -310,8 +336,8 @@ it, and is the single source of truth for its shape:
   `donation.sarvamangaleducationtrust.org` (repo `donation_sarvamangal`, Nov 2026; it replaced
   the donor pages of `sarvam_donation_management_frontend`; API + DB: `sarvam_donation_management`).
   We only link to it; `donateHref()` adds `?amount=&cause=<slug>`, and that app pre-fills its
-  form with both (the donor can change them). Both the hero (`HeroGive`) and the Give section
-  send the tier's cause. Cause slugs must match that app's `src/lib/reference.ts` (CAUSES) —
+  form with both (the donor can change them). The Give section sends the tier's cause, and
+  each homepage banner its own cause (no amount). Cause slugs must match that app's `src/lib/reference.ts` (CAUSES) —
   add a cause there if you add one here. Local dev: Site settings → Donate URL →
   `http://localhost:5173/` (set in the local DB, 23 Nov 2026; `httpsUrl` allows http://localhost
   only when NODE_ENV isn't production). **Set it back to the https address before copying this
@@ -350,12 +376,16 @@ it, and is the single source of truth for its shape:
 - Old `/<slug>/` URLs (trailing slash) take two 308 hops (Next strips the slash first).
   Fine for ranking; collapsing them needs `skipTrailingSlashRedirect` + Proxy — not worth it.
 - Speed (phones first): below-the-fold sections use `.defer-render`
-  (`content-visibility: auto`); the testimonials are a carousel (`TestimonialCarousel.tsx`, owner's
+  (`content-visibility: auto`); the testimonials are a carousel (`components/ui/Carousel.tsx`, owner's
   call 1 Dec 2026 — the drifting wall is gone), each quote in the HTML once, scroll-snap so swiping
   needs no script; its prev/next labels are CMS text (Buttons & labels → accessibility), added by
   migration `20261201_084157_testimonial_carousel_labels`; `images.deviceSizes`
   / `imageSizes` are trimmed; header and Donate bar have no blur on phones.
-  Hero wall: the server sends the frame (ink tiles); the photos are added once the page
+  Homepage banners (since 2 Dec 2026): the first banner's picture is preloaded (the LCP); the
+  carousel fetches the others once it's on screen and that picture has arrived (or the page has
+  loaded) — measured on a prod build: first picture ~17 KB AVIF on a phone, ~33 KB on a 1536px
+  screen; the rest requested ~0.3–0.6 s later, long before the first turn at 6 s. What follows is the
+  old hero, kept for if it comes back. Hero wall: the server sends the frame (ink tiles); the photos are added once the page
   is interactive and wave in (`HeroWall` → `WallTile withImage`), so a dozen image
   downloads stay off the phone's critical path (homepage mobile 87 → 90). Tiles are
   `fetchPriority="low"` and `prefetch={false}`; the header logo is not preloaded.
@@ -397,7 +427,11 @@ it, and is the single source of truth for its shape:
 
 ## Content to confirm with the trust (before launch)
 
-- Donation tier amounts and outcomes (`seed/content.ts` → `seedDonationTiers`) — drafts.
+- Donation amounts: **set by the owner, 2 Dec 2026** (₹100 A4 notebook, ₹250 meal → Society,
+  ₹500 check-up for an elder, any amount), with the homepage's new register and donation-section
+  text, the three numbers (150+ events, 700+ volunteers trained, 5,000+ lives impacted) and the quote
+  "बूँद-बूँद से घड़ा भरता है।" — migration `20261202_133347_homepage_register_and_give` also updates
+  copied databases. The /events page keeps its own heading ("Written down, camp by camp").
 - PIN code 400078 for the Bhandup West office.
 - Supporter list (Accenture, Microsoft are carried over from the old site).
 - Live ticker: "300+ units of blood collected" came from the owner's message
@@ -416,5 +450,14 @@ it, and is the single source of truth for its shape:
   number for grievances — confirm both. It now also lists what the volunteer and CSR
   forms collect; /privacy-policy and /terms say "Last updated: November 2026" because of
   that and the NRI rule — get the trust's OK on the wording.
+- Homepage banners (2 Dec 2026): the stationery picture reads "Stationary Kits" (the typed-out words
+  / alt text say "stationery"); a corrected picture would fix it. The meal banner links to Society
+  (owner, 2 Dec 2026), the stationery and floor-mat banners to Education.
+- "Spirituality" → **Mental Health** (owner, 2 Dec 2026: the trust doesn't use that word). Done on
+  this site (cause title, cards, website text — migration `20261202_122437_causes_mental_health`
+  also updates copied databases). Still says it: the cause's slug/URL `/causes/spirituality` (kept —
+  the donation app and API know the cause by it), the donation app's label (`reference.ts` CAUSES),
+  /terms "…social welfare and spiritual causes" (the trust's registered objects — the trust to
+  decide), the Hayosha Insurance testimonial (the supporter's own words), and old camp write-ups.
 - /about has no founders or trustees (none on the old site) — add them if the trust wants.
 - /csr does not claim CSR-1 or 12A registration — add them to the page if the trust has them.

@@ -1,10 +1,10 @@
 import Image from "next/image";
 
+import { Carousel } from "@/components/ui/Carousel";
 import { SectionIntro } from "@/components/ui/SectionIntro";
 import type { SiteCopy, Supporter, Testimonial } from "@/lib/cms/types";
 
 import { INITIALS_STYLES, TestimonialCard } from "./TestimonialCard";
-import { TestimonialCarousel } from "./TestimonialCarousel";
 
 export function Voices({
   testimonials,
@@ -31,10 +31,12 @@ export function Voices({
           // A carousel (owner's call, 1 Dec 2026): one card on phones, two on tablets, three on
           // desktop; arrows, dots, swipe, and a gentle auto-advance. Each testimonial is in the
           // page once, as a plain list — what screen readers and search engines read.
-          <TestimonialCarousel
+          <Carousel
             count={testimonials.length}
             previousLabel={copy.labels.accessibility.previousTestimonial}
             nextLabel={copy.labels.accessibility.nextTestimonial}
+            className="mt-8 sm:mt-12"
+            listClassName="-mx-4 scroll-px-4 gap-4 px-4 pb-3 sm:mx-0 sm:scroll-px-0 sm:px-0 lg:gap-5"
           >
             {testimonials.map((t) => (
               <li
@@ -44,7 +46,7 @@ export function Voices({
                 <TestimonialCard t={t} tone={tones.get(t.id)} supporterSince={text.supporterSince} />
               </li>
             ))}
-          </TestimonialCarousel>
+          </Carousel>
         ) : null}
 
         {supporters.length > 0 ? (

@@ -70,6 +70,7 @@ export interface Config {
     events: Event;
     causes: Cause;
     media: Media;
+    banners: Banner;
     'donation-tiers': DonationTier;
     testimonials: Testimonial;
     supporters: Supporter;
@@ -86,6 +87,7 @@ export interface Config {
     events: EventsSelect<false> | EventsSelect<true>;
     causes: CausesSelect<false> | CausesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    banners: BannersSelect<false> | BannersSelect<true>;
     'donation-tiers': DonationTiersSelect<false> | DonationTiersSelect<true>;
     testimonials: TestimonialsSelect<false> | TestimonialsSelect<true>;
     supporters: SupportersSelect<false> | SupportersSelect<true>;
@@ -264,13 +266,21 @@ export interface Cause {
    */
   slug?: string | null;
   /**
-   * A short promise, e.g. “Care that comes to you”.
+   * Shown above the title on the cause cards (homepage and /causes), e.g. “सर्वे सन्तु निरामयाः”. Empty: the cards show the tagline there instead.
+   */
+  motto?: string | null;
+  /**
+   * A short promise, e.g. “Care that comes to you” — under the cause's name in the Causes menu, and above the title on its own page.
    */
   tagline: string;
   /**
-   * Two sentences for the homepage card.
+   * Two or three sentences for the cause cards.
    */
   summary: string;
+  /**
+   * The link at the foot of the card, e.g. “See our health initiatives”. Empty: the card shows how many camps are on the register.
+   */
+  linkLabel?: string | null;
   image: number | Media;
   /**
    * Lower numbers show first.
@@ -322,6 +332,41 @@ export interface Media {
       filename?: string | null;
     };
   };
+}
+/**
+ * The banners that open the homepage, turning one after another in this order. Each is a finished banner picture; clicking anywhere on it opens the donation page.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "banners".
+ */
+export interface Banner {
+  id: number;
+  /**
+   * The finished banner — photo on the left, words and button on the right, in one picture: 2400 × 770 (or at least 1920 × 616). Computers show it across the page (a little of the photo's left edge may be cut). Phones show only its left part, the photo, large, with the words below typed out from the fields here — so keep the photo in the left 40% and the main person away from the far left. A banner without a picture isn't shown.
+   */
+  photo?: (number | null) | Media;
+  /**
+   * The banner's words, typed out: phones show them under the photo, and screen readers and Google read them (they can't read a picture). The first part, in dark blue, e.g. “While we count our calories, they count”
+   */
+  title: string;
+  /**
+   * The rest of the headline, as on the banner; in red, on its own line on phones. e.g. “on their next meal.”
+   */
+  titleAccent?: string | null;
+  /**
+   * As on the banner.
+   */
+  text?: string | null;
+  /**
+   * The banner opens the donation page with this cause chosen. Leave empty for a general donation.
+   */
+  cause?: (number | null) | Cause;
+  /**
+   * Lower numbers show first.
+   */
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -504,6 +549,10 @@ export interface PayloadLockedDocument {
         value: number | Media;
       } | null)
     | ({
+        relationTo: 'banners';
+        value: number | Banner;
+      } | null)
+    | ({
         relationTo: 'donation-tiers';
         value: number | DonationTier;
       } | null)
@@ -620,8 +669,10 @@ export interface EventsSelect<T extends boolean = true> {
 export interface CausesSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
+  motto?: T;
   tagline?: T;
   summary?: T;
+  linkLabel?: T;
   image?: T;
   order?: T;
   updatedAt?: T;
@@ -670,6 +721,20 @@ export interface MediaSelect<T extends boolean = true> {
               filename?: T;
             };
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "banners_select".
+ */
+export interface BannersSelect<T extends boolean = true> {
+  photo?: T;
+  title?: T;
+  titleAccent?: T;
+  text?: T;
+  cause?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -856,9 +921,12 @@ export interface SiteSetting {
         }[]
       | null;
   };
+  /**
+   * Not shown while the homepage opens with banners.
+   */
   heroEyebrow?: string | null;
   /**
-   * Each line starts on a new line.
+   * The homepage's main heading. Not shown on the page (the banners are), but Google and screen readers read it — keep it about what the trust does.
    */
   heroHeadlineLines?:
     | {
@@ -867,7 +935,7 @@ export interface SiteSetting {
       }[]
     | null;
   /**
-   * Words from the headline that get the red underline.
+   * Not shown while the homepage opens with banners.
    */
   heroHighlightWords?:
     | {
@@ -875,9 +943,12 @@ export interface SiteSetting {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Not shown while the homepage opens with banners.
+   */
   heroIntro?: string | null;
   /**
-   * The large photo in the hero's photo wall.
+   * The background of the admin sign-in screen.
    */
   heroImage?: (number | null) | Media;
   impactStats?:
@@ -891,9 +962,12 @@ export interface SiteSetting {
       }[]
     | null;
   notebookQuote?: {
+    /**
+     * e.g. “Our motive behind every donation”
+     */
+    note?: string | null;
     text?: string | null;
     translation?: string | null;
-    note?: string | null;
   };
   contact?: {
     addressLines?:
@@ -1887,6 +1961,8 @@ export interface Label {
     whatsappClose?: string | null;
     previousTestimonial?: string | null;
     nextTestimonial?: string | null;
+    previousBanner?: string | null;
+    nextBanner?: string | null;
   };
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -1952,9 +2028,9 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   notebookQuote?:
     | T
     | {
+        note?: T;
         text?: T;
         translation?: T;
-        note?: T;
       };
   contact?:
     | T
@@ -2774,6 +2850,8 @@ export interface LabelsSelect<T extends boolean = true> {
         whatsappClose?: T;
         previousTestimonial?: T;
         nextTestimonial?: T;
+        previousBanner?: T;
+        nextBanner?: T;
       };
   updatedAt?: T;
   createdAt?: T;

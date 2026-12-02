@@ -38,6 +38,68 @@ export const DonationTiers: CollectionConfig = {
   ],
 };
 
+export const Banners: CollectionConfig = {
+  slug: "banners",
+  labels: { singular: "Banner", plural: "Banners" },
+  admin: {
+    group: "Homepage",
+    useAsTitle: "title",
+    defaultColumns: ["title", "cause", "order"],
+    description:
+      "The banners that open the homepage, turning one after another in this order. Each is a finished banner picture; clicking anywhere on it opens the donation page.",
+  },
+  defaultSort: "order",
+  access: { read: anyone, readVersions: signedIn, create: signedIn, update: signedIn, delete: signedIn },
+  versions: { maxPerDoc: 25 },
+  hooks: revalidateCollection(),
+  fields: [
+    {
+      name: "photo",
+      label: "Banner picture",
+      type: "upload",
+      relationTo: "media",
+      admin: {
+        description:
+          "The finished banner — photo on the left, words and button on the right, in one picture: 2400 × 770 (or at least 1920 × 616). Computers show it across the page (a little of the photo's left edge may be cut). Phones show only its left part, the photo, large, with the words below typed out from the fields here — so keep the photo in the left 40% and the main person away from the far left. A banner without a picture isn't shown.",
+      },
+    },
+    {
+      name: "title",
+      label: "Headline",
+      type: "text",
+      required: true,
+      maxLength: 80,
+      admin: {
+        description:
+          "The banner's words, typed out: phones show them under the photo, and screen readers and Google read them (they can't read a picture). The first part, in dark blue, e.g. “While we count our calories, they count”",
+      },
+    },
+    {
+      name: "titleAccent",
+      label: "Headline, second part (in red)",
+      type: "text",
+      maxLength: 80,
+      admin: { description: "The rest of the headline, as on the banner; in red, on its own line on phones. e.g. “on their next meal.”" },
+    },
+    {
+      name: "text",
+      label: "Line under the headline",
+      type: "textarea",
+      maxLength: 140,
+      admin: { description: "As on the banner." },
+    },
+    {
+      name: "cause",
+      type: "relationship",
+      relationTo: "causes",
+      admin: {
+        description: "The banner opens the donation page with this cause chosen. Leave empty for a general donation.",
+      },
+    },
+    orderField,
+  ],
+};
+
 export const Testimonials: CollectionConfig = {
   slug: "testimonials",
   labels: { singular: "Testimonial", plural: "Testimonials" },

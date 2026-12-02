@@ -62,12 +62,16 @@ export function GiveSection({
         </Reveal>
 
         <div className="lg:col-span-5 lg:row-start-2">
+          {/* Site settings → Numbers & quote: a small heading, the Hindi line, a line of English
+              under it (owner, 2 Dec 2026: "Our motive behind every donation" · बूँद-बूँद से घड़ा भरता है). */}
           <figure className="border-l-2 border-marigold pl-5">
+            {quote.note ? <figcaption className="eyebrow mb-3 text-ink-200">{quote.note}</figcaption> : null}
             <blockquote lang="hi" className="hindi-type text-[1.7rem] leading-snug text-white sm:text-3xl">
               {quote.text}
             </blockquote>
-            <p className="mt-3 text-lg leading-snug text-marigold">“{quote.translation}”</p>
-            <figcaption className="mt-2 text-sm text-ink-200">{quote.note}</figcaption>
+            {quote.translation ? (
+              <p className="mt-3 text-lg leading-snug text-marigold">{quote.translation}</p>
+            ) : null}
           </figure>
         </div>
       </div>

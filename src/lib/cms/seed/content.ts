@@ -1,5 +1,6 @@
 import { defaultIdentity } from "../copy/defaults";
 import type {
+  Banner,
   Cause,
   DonationTier,
   Faq,
@@ -26,15 +27,18 @@ export const seedSettings: SiteSettings = {
     intro:
       "For over a decade our volunteers have run free camps across Maharashtra — medical check-ups, blood drives, notebooks for schoolchildren, career guidance for teenagers. Your gift keeps the next one free.",
   },
+  // From the owner, 2 Dec 2026 (they replaced "150+ free camps and drives since 2015", "200+
+  // volunteers trained at a single Prarambh camp" and "70 patients seen at one orthopedic camp").
   impactStats: [
-    { value: "150+", label: "free camps and drives since 2015" },
-    { value: "200+", label: "volunteers trained at a single Prarambh camp" },
-    { value: "70", label: "patients seen at one orthopedic camp in Feb 2026" },
+    { value: "150+", label: "events completed" },
+    { value: "700+", label: "volunteers trained" },
+    { value: "5,000+", label: "lives impacted" },
   ],
+  // The owner's words (2 Dec 2026); until then the notebook line "तुम शिक्षा को समय दो…".
   notebookQuote: {
-    text: "तुम शिक्षा को समय दो, शिक्षा तुम्हारा समय बदल देगी।",
-    translation: "Give your time to education, and education will change your times.",
-    note: "Printed on the notebooks we hand out to children",
+    text: "बूँद-बूँद से घड़ा भरता है।",
+    translation: "Your small donation can help someone achieve their big dream.",
+    note: "Our motive behind every donation",
   },
   donateUrl: "https://donation.sarvamangaleducationtrust.org/",
   whatsappNumber: "918108103856",
@@ -67,38 +71,83 @@ export const seedSettings: SiteSettings = {
   paymentMethods: [{ name: "UPI" }, { name: "RuPay" }, { name: "Visa" }, { name: "Mastercard" }],
 };
 
+/**
+ * The four causes, in the owner's words (2 Dec 2026, with a Sanskrit line each). The fourth was
+ * "Spirituality" until then — the owner doesn't use that word: it is "Mental Health". Its slug stays
+ * `spirituality`: it is the cause's id in the donation app (and the API behind it), and only
+ * shows in the page's address.
+ */
 export const seedCauses: Cause[] = [
   {
     slug: "health",
     title: "Health",
+    motto: "सर्वे सन्तु निरामयाः",
     tagline: "Care that comes to you",
     summary:
-      "Free medical, orthopedic and bone-density check-ups, and blood donation drives — so problems are caught early, not when they hurt too much to ignore.",
+      "For many families, a doctor’s visit means losing a day’s wages, so pain goes unchecked for years. Through free medical camps, bone-density (BMD) tests, check-ups with a surgeon, and blood donation drives, we bring care to their doorstep.",
+    linkLabel: "See our health initiatives",
     order: 1,
   },
   {
     slug: "education",
     title: "Education",
+    motto: "विद्याधनं सर्वधनप्रधानम्",
     tagline: "Tools, skills and confidence",
     summary:
-      "Notebooks for schoolchildren, coding classes for kids, and seminars on exam anxiety and careers for teenagers working out what comes next.",
+      "No child should give up on their dreams for want of a basic tool. We give free notebooks and school stationery, run free learning seminars and workshops, and offer scholarships so that students from struggling families can keep learning and reach for the future they deserve.",
+    linkLabel: "See our education events",
     order: 2,
   },
   {
     slug: "society",
     title: "Society",
+    motto: "परोपकारार्थमिदं शरीरम्",
     tagline: "Cleaner streets, kinder neighbourhoods",
     summary:
-      "Cleanliness and waste-management drives, tree plantation, and visits that bring care and company to children who need it most.",
+      "A caring community begins on our own street. Our volunteers clean local neighbourhoods, plant trees for the next generation, and share food packets and nutritious meals with children who need them most.",
+    linkLabel: "See our community drives",
     order: 3,
   },
   {
     slug: "spirituality",
-    title: "Spirituality",
+    title: "Mental Health",
+    motto: "मन एव मनुष्याणां कारणं बन्धमोक्षयोः",
     tagline: "Calm minds, steady hearts",
     summary:
-      "Yoga, meditation and talks by mentors that help people find inner peace and purpose — including Prarambh, our volunteer training camps.",
+      "A calm, confident mind can carry a person through anything. Through yoga camps, exam-anxiety seminars for students, and training programmes for young volunteers, we help people find their inner strength.",
+    linkLabel: "See our mental health camps",
     order: 4,
+  },
+];
+
+/**
+ * The homepage banners: the words of the owner's three banner pictures (2 Dec 2026; the second set,
+ * 2400×770), typed out for screen readers and search engines, in sentence case ("Stationary" in the
+ * picture is "stationery" here). The pictures live in the CMS only — like every image, none here.
+ * The meal banner goes to Society (owner, 2 Dec 2026): its cause text covers "food packets and
+ * nutritious meals".
+ */
+export const seedBanners: Banner[] = [
+  {
+    id: "seed-banner-meal",
+    title: "While we count our calories, they count",
+    titleAccent: "on their next meal.",
+    text: "Help us put nutritious food on a child’s plate.",
+    causeSlug: "society",
+  },
+  {
+    id: "seed-banner-stationery",
+    title: "A small tool will be",
+    titleAccent: "enough for them to write their future",
+    text: "Donate stationery kits for future achievers",
+    causeSlug: "education",
+  },
+  {
+    id: "seed-banner-floor-mats",
+    title: "Everyone deserves",
+    titleAccent: "a comfortable place to learn",
+    text: "Donate floor mats for young learners",
+    causeSlug: "education",
   },
 ];
 
@@ -166,35 +215,36 @@ export const seedSupporters: Supporter[] = [
   },
 ];
 
-// CONFIRM: amounts and outcomes are drafts. The trust should set these from
-// what a camp actually costs, and only promise what the books can show.
+// Amounts and outcomes from the owner (2 Dec 2026; they replaced the drafts ₹500 notebooks,
+// ₹1,500 check-up, ₹5,000 day of learning). The meal goes to Society: its cause text covers
+// "food packets and nutritious meals".
 export const seedDonationTiers: DonationTier[] = [
+  {
+    id: "seed-tier-100",
+    amount: 100,
+    title: "A4-size notebook for schoolchildren",
+    outcome: "Goes towards underprivileged school kids at our next distribution drive.",
+    causeSlug: "education",
+  },
+  {
+    id: "seed-tier-250",
+    amount: 250,
+    title: "A nutritious meal for a day",
+    outcome: "Goes towards needy people at our next annadan drive.",
+    causeSlug: "society",
+  },
   {
     id: "seed-tier-500",
     amount: 500,
-    title: "Notebooks for schoolchildren",
-    outcome: "Goes towards notebooks and stationery at our next distribution drive.",
-    causeSlug: "education",
-  },
-  {
-    id: "seed-tier-1500",
-    amount: 1500,
-    title: "A free check-up",
-    outcome: "Helps cover tests and consultations at a free medical camp.",
+    title: "A check-up for an elder",
+    outcome: "Covers tests and a doctor’s consultation at a free health check-up event.",
     causeSlug: "health",
-  },
-  {
-    id: "seed-tier-5000",
-    amount: 5000,
-    title: "A day of learning",
-    outcome: "Helps run a Coding with Kids session or a career guidance seminar.",
-    causeSlug: "education",
   },
   {
     id: "seed-tier-any",
     amount: null,
     title: "Wherever it’s needed most",
-    outcome: "Choose your own amount. We’ll put it towards the next camp on the register.",
+    outcome: "Donate what feels right. We’ll put it towards our next events.",
   },
 ];
 
@@ -221,7 +271,7 @@ export const seedFaqs: Faq[] = [
     id: "seed-faq-use",
     question: "How is my donation used?",
     answer:
-      "Donations pay for our free camps and drives across health, education, society and spirituality. Every camp is recorded on our events page with its date, place and the people it served, so you can see where the work happens.",
+      "Donations pay for our free camps and drives across health, education, society and mental health. Every camp is recorded on our events page with its date, place and the people it served, so you can see where the work happens.",
   },
   {
     id: "seed-faq-where",

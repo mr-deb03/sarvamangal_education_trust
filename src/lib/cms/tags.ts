@@ -8,6 +8,7 @@ export const CMS_TAGS = {
   siteSettings: "siteSettings",
   cause: "cause",
   event: "event",
+  banner: "banner",
   testimonial: "testimonial",
   supporter: "supporter",
   donationTier: "donationTier",

@@ -20,6 +20,7 @@ const BY_COLLECTION: Record<string, CmsTag[]> = {
   causes: [CMS_TAGS.all],
   // Photos appear everywhere.
   media: [CMS_TAGS.all],
+  banners: [CMS_TAGS.banner],
   testimonials: [CMS_TAGS.testimonial],
   supporters: [CMS_TAGS.supporter],
   "donation-tiers": [CMS_TAGS.donationTier],

@@ -9,7 +9,7 @@ import { eventStories, type StoryBlock } from "./event-stories";
  * Slugs match the old WordPress URLs exactly (typos included, e.g.
  * "distrbution") so `/old-slug/` can 308 to `/events/old-slug`.
  * Causes were assigned from each event page; Prarambh is filed under
- * Spirituality because its page lists it there.
+ * Spirituality (now Mental Health) because its page lists it there.
  */
 
 const WP = "https://sarvamangaleducationtrust.org/wp-content/uploads";
@@ -17,7 +17,8 @@ const WP = "https://sarvamangaleducationtrust.org/wp-content/uploads";
 const health: CauseRef = { slug: "health", title: "Health" };
 const education: CauseRef = { slug: "education", title: "Education" };
 const society: CauseRef = { slug: "society", title: "Society" };
-const spirituality: CauseRef = { slug: "spirituality", title: "Spirituality" };
+// Shown as "Mental Health" since 2 Dec 2026 (owner); the slug stays: the donation app knows the cause by it.
+const mentalHealth: CauseRef = { slug: "spirituality", title: "Mental Health" };
 
 type Row = Omit<CampEvent, "id" | "coverImage"> & { image: string; imageAlt?: string };
 
@@ -195,7 +196,7 @@ const rows: Row[] = [
     slug: "yoga-day-session-2025",
     title: "Yoga Day Session 2025",
     startDate: "2025-06-21",
-    cause: spirituality,
+    cause: mentalHealth,
     state: "Maharashtra",
     image: `${WP}/2025/07/IMG_9501-scaled.jpg`,
   },
@@ -275,7 +276,7 @@ const rows: Row[] = [
     slug: "prarambh-2",
     title: "Prarambh 2 — volunteer training camp",
     startDate: "2023-04-14",
-    cause: spirituality,
+    cause: mentalHealth,
     city: "Lonavla",
     state: "Maharashtra",
     summary:
@@ -287,7 +288,7 @@ const rows: Row[] = [
     slug: "prarambh-1",
     title: "Prarambh 1 — volunteer training camp",
     startDate: "2022-09-24",
-    cause: spirituality,
+    cause: mentalHealth,
     city: "Neral",
     state: "Maharashtra",
     image: `${WP}/2023/08/WhatsApp-Image-2023-08-26-at-16.19.30.webp`,

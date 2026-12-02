@@ -33,30 +33,46 @@ export const SiteSettings: GlobalConfig = {
         },
         {
           label: "Homepage hero",
+          description:
+            "The homepage now opens with the banners (Homepage → Banners). Only the headline is used on the website: it's the page's main heading for Google and screen readers. The other fields belonged to the earlier photo-wall hero and are kept in case it comes back.",
           fields: [
-            { name: "heroEyebrow", label: "Small line above the headline", type: "text" },
+            {
+              name: "heroEyebrow",
+              label: "Small line above the headline",
+              type: "text",
+              admin: { description: "Not shown while the homepage opens with banners." },
+            },
             {
               name: "heroHeadlineLines",
               label: "Headline",
               type: "array",
               maxRows: 3,
-              admin: { description: "Each line starts on a new line." },
+              admin: {
+                description:
+                  "The homepage's main heading. Not shown on the page (the banners are), but Google and screen readers read it — keep it about what the trust does.",
+              },
               fields: [{ name: "line", type: "text", required: true }],
             },
             {
               name: "heroHighlightWords",
               label: "Words to underline",
               type: "array",
-              admin: { description: "Words from the headline that get the red underline." },
+              admin: { description: "Not shown while the homepage opens with banners." },
               fields: [{ name: "word", type: "text", required: true }],
             },
-            { name: "heroIntro", label: "Intro paragraph", type: "textarea", maxLength: 280 },
+            {
+              name: "heroIntro",
+              label: "Intro paragraph",
+              type: "textarea",
+              maxLength: 280,
+              admin: { description: "Not shown while the homepage opens with banners." },
+            },
             {
               name: "heroImage",
               label: "Main photo",
               type: "upload",
               relationTo: "media",
-              admin: { description: "The large photo in the hero's photo wall." },
+              admin: { description: "The background of the admin sign-in screen." },
             },
           ],
         },
@@ -80,12 +96,12 @@ export const SiteSettings: GlobalConfig = {
             },
             {
               name: "notebookQuote",
-              label: "Notebook quote",
+              label: "Quote beside the donation amounts",
               type: "group",
               fields: [
+                { name: "note", label: "Small heading above it", type: "text", admin: { description: "e.g. “Our motive behind every donation”" } },
                 { name: "text", label: "Quote (Hindi/Marathi)", type: "text" },
-                { name: "translation", label: "English translation", type: "text" },
-                { name: "note", label: "Small note under it", type: "text" },
+                { name: "translation", label: "Line under it (English)", type: "text" },
               ],
             },
           ],

@@ -7,7 +7,7 @@ import { CampRegister } from "@/components/home/CampRegister";
 import { Faq } from "@/components/home/Faq";
 import { GetInvolved } from "@/components/home/GetInvolved";
 import { GiveSection } from "@/components/home/GiveSection";
-import { Hero } from "@/components/home/Hero";
+import { HeroBanners } from "@/components/home/HeroBanners";
 import { Voices } from "@/components/home/Voices";
 import { FinalCta } from "@/components/sections/FinalCta";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -27,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const { settings, causes, timeline, testimonials, supporters, donationTiers, faqs, appeal, copy } =
+  const { settings, causes, timeline, banners, testimonials, supporters, donationTiers, faqs, appeal, copy } =
     await getHomePageData();
 
   return (
@@ -35,7 +35,10 @@ export default async function HomePage() {
       {/* The scrolling "● Live" band used to sit here; removed at the owner's request (1 Dec 2026).
           To bring it back: <LiveBar live={liveUpdates} timeline={timeline} copy={copy} /> from
           components/home/LiveBar, and un-hide the "Live updates ticker" global. */}
-      <Hero settings={settings} timeline={timeline} tiers={donationTiers} copy={copy} />
+      {/* The rotating banners replaced the photo-wall hero (owner's call, 2 Dec 2026). To bring that
+          back: <Hero settings={settings} timeline={timeline} tiers={donationTiers} copy={copy} />
+          from components/home/Hero (its files are kept). */}
+      <HeroBanners banners={banners} settings={settings} copy={copy} />
       {/* Shown only while a camp is coming up. */}
       <UpcomingCamps events={timeline.upcoming} settings={settings} copy={copy} />
       <CauseGrid causes={causes} countByCause={timeline.countByCause} copy={copy} />

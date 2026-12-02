@@ -43,7 +43,7 @@ export const defaultCopy = {
     },
     footer: {
       about:
-        "Sarvamangal (सर्वमंगल) means “wellbeing for all”. Since {foundingYear} our volunteers have run free camps for health, education, society and spirituality across Maharashtra.",
+        "Sarvamangal (सर्वमंगल) means “wellbeing for all”. Since {foundingYear} our volunteers have run free camps for health, education, society and mental health across Maharashtra.",
       wordmarkTop: "Sarvamangal",
       wordmarkBottom: "Education Trust",
       exploreHeading: "Explore",
@@ -101,14 +101,16 @@ export const defaultCopy = {
     },
     causes: {
       eyebrow: "Our causes",
-      title: "Four ways we show up",
-      intro: "One trust, one team of volunteers, four kinds of care. Start with the one closest to your heart.",
+      // The owner's words (2 Dec 2026), in the site's sentence case.
+      title: "Our precious causes",
+      intro: "Start with the one closest to your heart. For children, for elders, for neighbourhoods, for the mind.",
     },
     register: {
-      eyebrow: "The camp register",
-      title: "Written down, camp by camp",
+      // The owner's words (2 Dec 2026).
+      eyebrow: "Our journey so far",
+      title: "Our work, event by event",
       intro:
-        "Since our first exam-anxiety seminar in Bhandup in 2016, we’ve written our camps up here: when each one happened, where, and who it served.",
+        "For the last decade, we’ve kept a public record of every event we’ve held, so you can see exactly where your support goes.",
       browseAll: "Browse all {total} camps",
       dateColumn: "Date",
       campColumn: "Camp · place · people served",
@@ -134,14 +136,15 @@ export const defaultCopy = {
       progressLabel: "Progress towards the goal",
     },
     give: {
-      eyebrow: "Give",
-      title: "Choose what your gift does",
-      intro: "Every camp is free for the people who come to it. Our volunteers give their time — your gift pays for the rest.",
+      // The owner's words (2 Dec 2026).
+      eyebrow: "Donate",
+      title: "See what your donation can do",
+      intro: "Every event we run is free for all. Our volunteers give their time; your donation covers everything else.",
       watermark: "सर्वमंगल",
-      pickerLegend: "Pick an amount",
+      pickerLegend: "Choose your donation",
       anyAmount: "Any amount",
       taxNote:
-        "Eligible for 80G tax deduction. Open to Indian citizens living in India only — we can’t accept donations from NRIs or from abroad. You’ll finish on our secure donation page and get a receipt by email.",
+        "80G tax benefit on every donation. Open to Indian citizens living in India only; we can’t accept donations from NRIs or from abroad. You’ll complete your donation on our secure page and receive a receipt by email.",
     },
     voices: {
       eyebrow: "Our supporters",
@@ -249,9 +252,9 @@ export const defaultCopy = {
       wholeRegister: "The whole camp register",
     },
     causes: {
-      metaTitle: "Our causes: health, education, society and spirituality",
+      metaTitle: "Our causes: health, education, society and mental health",
       metaDescription:
-        "The four kinds of free camps Sarvamangal Education Trust runs in Maharashtra: health, education, cleaner neighbourhoods and spirituality.",
+        "The four kinds of free camps Sarvamangal Education Trust runs in Maharashtra: health, education, cleaner neighbourhoods and mental health.",
       breadcrumb: "Our causes",
     },
     cause: {
@@ -269,7 +272,7 @@ export const defaultCopy = {
     about: {
       metaTitle: "About us",
       metaDescription:
-        "{siteName} is a Mumbai public charitable trust, set up in {foundingYear}, running free camps for health, education, society and spirituality.",
+        "{siteName} is a Mumbai public charitable trust, set up in {foundingYear}, running free camps for health, education, society and mental health.",
       breadcrumb: "About us",
       eyebrow: "About us",
       title: "Wellbeing for all, since {foundingYear}",
@@ -286,7 +289,7 @@ export const defaultCopy = {
       believe: {
         eyebrow: "What we believe",
         title: "Compassion, equity and opportunity",
-        text: "We were set up in {foundingYear} with that vision, and we work across communities to support education, healthcare, society and spiritual growth. Our volunteers run free health camps, blood drives, notebook distributions, coding classes and career seminars across Maharashtra.",
+        text: "We were set up in {foundingYear} with that vision, and we work across communities to support education, healthcare, society and mental health. Our volunteers run free health camps, blood drives, notebook distributions, coding classes and career seminars across Maharashtra.",
         quote: "We believe in the power of synergy — where every act of kindness turns into a chain reaction of positivity.",
         closing:
           "Everything we run is free for the people who come. It is paid for by our donors and supporters, and run by our volunteers.",
@@ -724,6 +727,8 @@ export const defaultCopy = {
       whatsappClose: "Close the WhatsApp message",
       previousTestimonial: "Previous testimonial",
       nextTestimonial: "Next testimonial",
+      previousBanner: "Previous banner",
+      nextBanner: "Next banner",
     },
   },
 };

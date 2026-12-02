@@ -20,6 +20,49 @@ blood drives and orthopedic camps). Palette and type below were chosen from the
 trust's own world instead: its crimson logo, the school notebooks it hands out,
 and Indian-made typefaces that also set Devanagari.
 
+## The homepage opens with banners (owner's call, 2 Dec 2026)
+
+The owner sent three banner designs and asked for them in place of the hero, rotating, with
+Donate now going to the donation page. `components/home/HeroBanners.tsx`, content in
+admin → Homepage → Banners (banner picture, its words typed out, cause, order).
+
+- **The owner's pictures** ("add the original ones", 2 Dec 2026). Each banner is the finished design
+  (2400×770 since the second set) — photo left, cream panel right behind a slanted crimson rule,
+  headline, line and a crimson Donate Now pill all in the picture — **edge to edge across the
+  screen, straight under the header and down to the next section, square corners** (owner: "don't
+  keep white spaces around", "fill the image till down"), with a **cream** placeholder
+  (`--color-cream`, the designs' panel colour) while it loads. The whole picture is one link to the
+  donation app with the banner's cause.
+- **From 640px, taller than the picture** ("make the image large"): 37% of the screen width (568px
+  at 1536), never taller than the screen under the header. The extra height is cut from the
+  picture's **left** edge (`object-right`), the photo side — the words and button always show whole,
+  so new banners should keep the main person in the middle or right of the photo, not its far left.
+- **Phones: a different design** (owner, 2 Dec 2026: "in mobile view the banner is too small").
+  The whole picture at a phone's width was ~125–165px tall with words too small to read. Instead
+  each banner is a card: the picture's **photo side** in a 4:3 frame (the same file, anchored left
+  — it shows the left ~43%, which is all photo in the owner's designs), then a **cream panel** whose
+  top edge slants across the photo's foot with the designs' crimson rule (`.banner-mobile-edge` /
+  `-panel` in globals.css), the banner's words as **real text** from the CMS (headline in Fraunces
+  600, ink then crimson on its own line; the line under it in Inter) and a full-width crimson
+  **Donate now** at the panel's foot — the same place on every banner; cards stretch to the tallest.
+  ~520px tall at 390: the whole card is on the first screen. The text copy is `aria-hidden` (the
+  picture's alt already says it).
+- **Controls on the picture**: dots and arrows in a white pill at its bottom left (inside the page
+  width), over the photo, clear of the words; phones get the dots only (they swipe), at the photo's
+  foot. No "Indian citizens only" line under it (owner, 2 Dec 2026).
+- Tried first and dropped the same day: the designs rebuilt as live text (slanted CSS panel, text
+  sized in `cqw`). It kept the words sharp and readable on phones, but the owner found it "odd" and
+  asked for the originals. The cost of the pictures: on a phone the banner is ~115px tall and its
+  words small; Google reads them only from the alt text (the typed-out words in the CMS).
+- Rotation: the shared `components/ui/Carousel.tsx` (the testimonials use it too) — one banner
+  every 6 s, always forward, swipe/arrows/dots, holds on hover, keyboard focus, a swipe, off screen;
+  nothing turns by itself under reduced motion. The first banner's picture is preloaded (it's the
+  LCP); the others are fetched as soon as it has arrived (or the page has loaded).
+- The page's `<h1>` is Site settings → Homepage hero → Headline, visually hidden (screen readers
+  and search engines).
+- The photo wall and hero card below are **no longer on the homepage** (files kept for if they come
+  back). The wall's tiles still close the page (FinalCta), and the causes reuse its grid.
+
 ## Signature: the photo wall (Nov 2026 redesign)
 
 Chosen by the owner after a study of ten fundraising sites (charity: water, Watsi,
@@ -79,7 +122,8 @@ readers get one plain list, not the moving copies.
 
 ### Testimonial carousel (owner's call, 1 Dec 2026 — replaced the drifting wall)
 
-Supporter quotes as a horizontal slider (`TestimonialCarousel.tsx`): one card on phones (the next
+Supporter quotes as a horizontal slider (`components/ui/Carousel.tsx`, shared with the homepage
+banners since 2 Dec 2026): one card on phones (the next
 one peeking in), two on tablets, three on desktop, all the same height. Below the cards: position
 dots (crimson pill for the current one) and round prev/next arrows (44px, ink on white, ink fill on
 hover) — on phones the arrows sit left, clear of the WhatsApp button. Swipe works without script
@@ -139,9 +183,10 @@ No handwriting or script fonts — the owner rejected them (Nov 2026).
 | marigold | `#F6B21B` | accents on ink, focus ring on dark (ink text 9.1:1) |
 | marigold-soft | `#FDE7B0` | text selection, the “next camp” row |
 | paper / paper-2 | `#FFFFFF` / `#F3F6FB` | surfaces (cool notebook white, not cream) |
+| cream | `#FDF6E0` | the homepage banners' placeholder while the picture loads (the designs' panel colour, Dec 2026) |
 | ruling | `#BBD3EE` | notebook lines, never text |
 
-Section rhythm on the homepage: **ink** (live band) → **ink** (photo wall + card) → paper-2 (coming up, only
+Section rhythm on the homepage: white (the banners) → paper-2 (coming up, only
 when a camp is scheduled) → **ink** (cause photos)
 → white (register) → paper-2 (appeal) → **ink** (give) → white → paper-2 → white
 → **crimson** (photo strip + final ask) → ink footer.
@@ -162,19 +207,21 @@ Scale: hero 2.4rem → 3.7rem; section H2 2.15rem → 3rem; body 17–20px, line
 - Container `max-w-7xl`, gutters 16/24/32px. Sections `py-20 lg:py-28`.
 - 12-column grid on desktop; text never wider than ~65ch.
 - **Phones first** (most visitors; audited at 360px, Nov 2026 — 19 screens → 15):
-  - The hero: one photo at a time (carousel, not the wall — owner, Nov 2026), the hero card overlapping its foot.
-  - Causes: 2×2 photo tiles, title + camp count only.
+  - The banners (Dec 2026): a card per banner — the photo large, the words as real text on cream,
+    Donate now full width — on the first screen (see "The homepage opens with banners").
+    (Before: one photo at a time with the hero card overlapping its foot.)
+  - Causes: 2×2 photo tiles, title + the card's link text only (the Sanskrit line and summary from 640px).
   - Register: stats as compact rows; four latest camps.
   - Give: heading → 2×2 amount grid (the chosen amount's outcome below) → Donate →
     the notebook line.
-  - Testimonials: a still swipe row on phones (the moving wall is tablet and up).
+  - Testimonials: the carousel, one card at a time with the next peeking in.
   - Footer: Explore and Causes side by side; every link ≥ 44px tall.
   - Sections `py-14` on phones, `py-20` from sm, `py-28` from lg.
   - Body text 16px on phones (Inter runs large), 17px from sm; section intros 2rem / 16px.
   - Hero card: no eyebrow label on phones (the header logo already names the trust).
   - Hero card order on phones: headline → amounts + Donate → trust row → intro, so Donate
     is on the first screen (checked at 360, 375 and 412px wide).
-  - Sticky Donate bar: hidden while any `data-donate-zone` (hero, Give, closing ask)
+  - Sticky Donate bar: hidden while any `data-donate-zone` (the banners, Give, closing ask)
     is on screen, so two Donate buttons never stack — and while a form field has focus
     (the keyboard already takes half the screen).
 - Radius: cards 16–28px, buttons full pill.

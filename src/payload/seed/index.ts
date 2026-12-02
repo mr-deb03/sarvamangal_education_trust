@@ -1,6 +1,6 @@
 /**
  * Loads the site's original content into Payload: the old site's 35 events (photos
- * downloaded from the WordPress uploads), the four causes, testimonials,
+ * downloaded from the WordPress uploads), the four causes, the homepage banners (text only), testimonials,
  * supporters with logos, donation amounts, FAQs, site settings (with Identity & SEO)
  * and all website text (the four "Website text" globals, from src/lib/cms/copy/defaults.ts).
  *
@@ -17,6 +17,7 @@ import config from "@payload-config";
 import { getPayload, type Payload } from "payload";
 
 import {
+  seedBanners,
   seedCauses,
   seedDonationTiers,
   seedFaqs,
@@ -145,7 +146,7 @@ async function uploadImage(payload: Payload, image: ImageRef | undefined, name: 
 /** Create, or (with force) update, the first doc matching `where`. Returns its id. */
 async function upsert(
   payload: Payload,
-  collection: "causes" | "events" | "testimonials" | "supporters" | "donation-tiers" | "faqs",
+  collection: "causes" | "events" | "banners" | "testimonials" | "supporters" | "donation-tiers" | "faqs",
   where: Record<string, { equals: string }>,
   data: Record<string, unknown>,
   label: string,
@@ -180,7 +181,16 @@ async function seed(payload: Payload) {
       "causes",
       { slug: { equals: c.slug } },
       // Photos live only in the CMS: never send an empty one (seed:force would wipe the CMS photo).
-      { title: c.title, slug: c.slug, tagline: c.tagline, summary: c.summary, order: c.order, ...(image ? { image } : {}) },
+      {
+        title: c.title,
+        slug: c.slug,
+        motto: c.motto,
+        tagline: c.tagline,
+        summary: c.summary,
+        linkLabel: c.linkLabel,
+        order: c.order,
+        ...(image ? { image } : {}),
+      },
       c.title,
     );
     if (id) causeIds[c.slug] = id;
@@ -225,6 +235,24 @@ async function seed(payload: Payload) {
       e.title,
     );
     if (id) await fillStory(payload, id, e);
+  }
+
+  // Text only: banner photos live in the CMS (upload them in /admin → Homepage → Banners).
+  console.log("Homepage banners…");
+  for (const [i, b] of seedBanners.entries()) {
+    await upsert(
+      payload,
+      "banners",
+      { title: { equals: b.title } },
+      {
+        title: b.title,
+        titleAccent: b.titleAccent ?? null,
+        text: b.text ?? null,
+        cause: b.causeSlug ? causeIds[b.causeSlug] : null,
+        order: (i + 1) * 10,
+      },
+      b.title,
+    );
   }
 
   console.log("Testimonials, supporters, donation amounts, FAQs…");

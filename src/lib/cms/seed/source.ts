@@ -1,6 +1,7 @@
 import { defaultCopy } from "../copy/defaults";
 import type { ContentSource } from "../types";
 import {
+  seedBanners,
   seedCauses,
   seedDonationTiers,
   seedFaqs,
@@ -16,6 +17,7 @@ export const seedSource: ContentSource = {
   causes: async () => [...seedCauses].sort((a, b) => a.order - b.order),
   events: async () => [...seedEvents].sort((a, b) => b.startDate.localeCompare(a.startDate)),
   event: async (slug) => seedEvents.find((e) => e.slug === slug) ?? null,
+  banners: async () => seedBanners,
   testimonials: async () => seedTestimonials,
   supporters: async () => seedSupporters,
   donationTiers: async () => seedDonationTiers,

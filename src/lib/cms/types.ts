@@ -29,8 +29,12 @@ export type CauseRef = {
 };
 
 export type Cause = CauseRef & {
+  /** A Sanskrit line, above the title on the cause cards: "सर्वे सन्तु निरामयाः". */
+  motto?: string;
   tagline: string;
   summary: string;
+  /** The cards' link text, "See our health initiatives"; without it they show the camp count. */
+  linkLabel?: string;
   /** From the CMS only; a cause without one shows its colour block instead. */
   image?: ImageRef;
   order: number;
@@ -96,6 +100,24 @@ export type Testimonial = {
   photo?: ImageRef;
 };
 
+/**
+ * One of the rotating banners that open the homepage (admin → Homepage → Banners): a finished
+ * banner picture, with its words typed out (they become the picture's alt text).
+ */
+export type Banner = {
+  id: string;
+  /** The headline's first part: "While we count our calories, they count". */
+  title: string;
+  /** The rest of the headline: "on their next meal." */
+  titleAccent?: string;
+  /** The line under the headline. */
+  text?: string;
+  /** The banner links to the donation app with this cause chosen. */
+  causeSlug?: string;
+  /** The banner picture (CMS only); a banner without one isn't shown. */
+  image?: ImageRef;
+};
+
 export type Supporter = {
   id: string;
   name: string;
@@ -138,9 +160,13 @@ export type SiteSettings = {
     image?: ImageRef;
   };
   impactStats: ImpactStat[];
+  /** The quote beside the donation amounts (the name is from when it was the notebooks' line). */
   notebookQuote: {
+    /** The Hindi line. */
     text: string;
+    /** The English line under it. */
     translation: string;
+    /** The small heading above it. */
     note: string;
   };
   donateUrl: string;
@@ -218,6 +244,7 @@ export type ContentSource = {
   events(): Promise<CampEvent[]>;
   /** One published camp with its full write-up and gallery, or null. */
   event(slug: string): Promise<CampEvent | null>;
+  banners(): Promise<Banner[]>;
   testimonials(): Promise<Testimonial[]>;
   supporters(): Promise<Supporter[]>;
   donationTiers(): Promise<DonationTier[]>;
@@ -233,6 +260,7 @@ export type HomePageData = {
   settings: SiteSettings;
   causes: Cause[];
   timeline: EventTimeline;
+  banners: Banner[];
   testimonials: Testimonial[];
   supporters: Supporter[];
   donationTiers: DonationTier[];

@@ -115,7 +115,18 @@ async function causes(): Promise<Cause[]> {
   return docs.flatMap((c) => {
     const image = toImage(c.image, `${c.title} — Sarvamangal Education Trust`);
     return image && c.slug
-      ? [{ slug: c.slug, title: c.title, tagline: c.tagline, summary: c.summary, image, order: c.order ?? 10 }]
+      ? [
+          {
+            slug: c.slug,
+            title: c.title,
+            motto: c.motto?.trim() || undefined,
+            tagline: c.tagline,
+            summary: c.summary,
+            linkLabel: c.linkLabel?.trim() || undefined,
+            image,
+            order: c.order ?? 10,
+          },
+        ]
       : [];
   });
 }
@@ -185,6 +196,18 @@ async function event(slug: string): Promise<CampEvent | null> {
     where: { and: [published, { slug: { equals: slug } }] },
   });
   return docs[0] ? toEvent(docs[0]) : null;
+}
+
+async function banners() {
+  const { docs } = await (await payload()).find({ collection: "banners", depth: 1, pagination: false, sort: "order" });
+  return docs.map((b) => ({
+    id: String(b.id),
+    title: b.title,
+    titleAccent: b.titleAccent?.trim() || undefined,
+    text: b.text?.trim() || undefined,
+    causeSlug: causeRef(b.cause)?.slug,
+    image: toImage(b.photo, [b.title, b.titleAccent].filter(Boolean).join(" ")),
+  }));
 }
 
 async function testimonials() {
@@ -275,6 +298,7 @@ export const payloadSource: ContentSource = {
   causes,
   events,
   event,
+  banners,
   testimonials,
   supporters,
   donationTiers,
