@@ -102,7 +102,7 @@ staging's **own** pm2 under Node 24, `PM2_HOME=~/.pm2-staging`, boot service `pm
 runs on an older nvm Node with its own pm2, which staging must never touch —
 its own Postgres DB `sarvamangal_staging`, photos in `media/` on disk — no Blob token), the donation
 app at `staging.donation.sarvamangaleducationtrust.org` (static `dist/`, test API). Redeploy:
-`bash deploy/vps/deploy-staging.sh` on the VPS. **Going live (owner's call, 3 Dec 2026): on the same
+`bash deploy/vps/deploy-staging.sh` on the VPS. **LIVE since 3 Dec 2026 (owner's call) on the same
 VPS** — `deploy/vps/LIVE.md`: folder `/var/www/sarvamangal-live`, pm2 `sarvamangal-live` on 127.0.0.1:3300
 (in the same Node 24 pm2, `PM2_HOME=~/.pm2-staging`), its own DB `sarvamangal_live` copied from the local
 DB, Apache vhost `deploy/vps/apache/sarvamangaleducationtrust.org.conf` (www → apex, HSTS; HTTPS on 443
@@ -111,7 +111,11 @@ only — Apache doesn't listen on 80, certbot standalone like staging), then the
 Donate buttons go to the current portal `https://donation.sarvamangaleducationtrust.org/` until the new
 donation app is live. Updates: staging first, then `bash deploy/vps/deploy-live.sh` (refuses to run
 unless `.env.local` has the live `NEXT_PUBLIC_SITE_URL`). Postgres there needs the `postgres`
-password to create databases (pg_hba `md5`). `INDEXABLE` (`src/lib/site.ts`) is true only when
+password to create databases (pg_hba `md5`). A database copied by `copy-content` has no
+`payload_migrations` rows, and the migrations after the baseline aren't idempotent: record every
+name in `src/migrations/index.ts` as applied (batch 1) before the first deploy, as done for
+`sarvamangal_live` — or the deploy's migrate stops at "already exists". Live content is edited in its
+own /admin; the local DB is no longer the source. `INDEXABLE` (`src/lib/site.ts`) is true only when
 `SITE_URL` is the live domain or localhost, so staging says noindex; its Apache vhost also sends
 `X-Robots-Tag: noindex`. On Vercel: `vercel.json` pins functions to Singapore (`sin1`, next to Neon — Neon
 has no Mumbai) and builds with `scripts/vercel-build.mjs` (`payload migrate` when the deployment
@@ -360,10 +364,16 @@ it, and is the single source of truth for its shape:
   UPI, RuPay, Visa, Mastercard and net banking (confirmed by the owner, Nov 2026;
   Site settings → Links → Ways to pay, logos as WebP uploads) — change it there if the
   Easebuzz account changes.
-  **Not live yet (checked 23 Nov 2026):** that domain still serves the old DashLite portal, and the
-  test API lacks the app's `*_by_mobile` endpoints — so the Donate buttons land on the old portal.
-  Go-live steps (SQL, API files, `APP_PORTAL_BASE_DOMAIN`, Easebuzz webhook): `donation_sarvamangal`
-  README → "Deploy the API changes first" and "Deploy".
+  **LIVE since 3 Dec 2026:** `donation.sarvamangaleducationtrust.org` serves the new app, built on the
+  VPS in `/var/www/donation_sarvamangal-live` (`.env.production`: production API, `VITE_EASEBUZZ_ENV=prod`,
+  live main site; update = `git pull --ff-only && npm ci && npm run build` there, Node 24). The production
+  API (`/root/sarvam_donation_management`, its own pm2 `~/.pm2` + Node 22.9.0: `sarvam_server`,
+  `maintenance_job`) was fast-forwarded to the test API's `feature/donation-by-mobile` code (451ac15),
+  keeping its server-only edits to `app.js` (CORS list) and `get_donation_online_list.js`. Data stayed in
+  `sarvam_db` (backup `/root/backups/sarvam_db_2026-12-03_1047.dump`). The **old admin panel isn't served**
+  any more (owner skipped moving it; files kept in `/var/www/sarvam_donation_management_frontend/build` —
+  give it an address, e.g. `admin.`, and add that to the API's CORS list, to bring back receipts/vouchers/
+  offline entries). The previous Apache file is in `/root/backups/donation.…conf.before-new-app-*`.
 
 ## SEO rules (non-negotiable)
 
