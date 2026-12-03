@@ -238,9 +238,10 @@ it, and is the single source of truth for its shape:
   `components/home/HeroBanners.tsx` shows each picture edge to edge, from the header down to the next
   section (owner: no white space around it), from 640px at least 37vw tall (capped at the screen
   under the header; the extra height is cut from the picture's left, photo side — the words always
-  show whole). **Phones get their own design** (owner: "too small in mobile view"): the picture's
-  photo side in a 4:3 frame (same file, `object-left`) over a cream panel with the slanted crimson
-  rule, the banner's typed-out words as real text and a full-width Donate now (MASTER.md). Dots/arrows
+  show whole; a full-screen-height version was rolled back, 3 Dec 2026). **Phones get their own
+  design** (owner: "too small in mobile view"): the picture's photo side in a 4:3 frame (same file,
+  `object-left`) over a cream panel with the slanted crimson rule, the banner's typed-out words as
+  real text and a full-width Donate now (MASTER.md). Dots/arrows
   on the picture (`Carousel controlsOver` + `controlsOverPosition`), the whole card a
   link to `donateHref(donateUrl, { cause })`, turned by the shared
   `components/ui/Carousel.tsx` (6 s); a banner without a picture isn't shown. (A rebuild as live
@@ -252,8 +253,8 @@ it, and is the single source of truth for its shape:
   hero back, see the comment in `app/(frontend)/page.tsx`. Migration
   `20261202_090540_homepage_banners`. The pictures are the owner's second set, 2400×770 (stored
   1920×616 WebP in Media: `banner-meals-for-children`, `banner-stationery-kits-for-children`,
-  `banner-floor-mats-for-young-learners`). New banners: 1920×616 or larger, same shape, words big
-  enough to read at ~360px wide on a phone. `npm run seed` creates the banners' text only, so a new
+  `banner-floor-mats-for-young-learners`). New banners: same shape (3.12:1), 3840 × 1232 ideally
+  (Media still stores them at most 1920 wide unless that cap is raised). `npm run seed` creates the banners' text only, so a new
   database needs the pictures uploaded in /admin (local copies: those three in `media/`).
   **Replacing a file under the same name** (e.g. a script with `overwriteExistingFiles`) leaves
   `next/image` and browsers serving the old picture from cache — give the new file a new name.
@@ -308,6 +309,11 @@ it, and is the single source of truth for its shape:
     their joined corners); dark mode uses a lighter crimson for text (`--sm-crimson-text`).
     Sign-in says "Sign in" (`i18n.translations`), has a "Back to the website" link
     (`afterLogin`); the first-account and password screens share its photo and card.
+    **Show/hide password** (owner, 3 Dec 2026): an eye button inside every admin password box —
+    sign-in, first account, reset, change password — from `components/PasswordReveal.tsx`, an
+    `admin.components.providers` entry (Payload's field has no such option). It watches the page
+    for `.field-type.password input`, portals a button after each, flips `type` to text and keeps
+    it there while shown (React re-applies type="password" on every keystroke). Styles in custom.scss.
   - **Production DB** (Nov 2026): starts as a copy of the local DB (`npm run copy-content`,
     `scripts/copy-content.mjs`: pg_dump → pg_restore, count check, Donate URL, photos — tested
     against scratch databases, 29 Nov 2026; it refuses a target that already holds other content). `src/migrations/20261129_135606_baseline` is the whole

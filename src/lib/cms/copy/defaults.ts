@@ -144,7 +144,7 @@ export const defaultCopy = {
       pickerLegend: "Choose your donation",
       anyAmount: "Any amount",
       taxNote:
-        "80G tax benefit on every donation. Open to Indian citizens living in India only; we can’t accept donations from NRIs or from abroad. You’ll complete your donation on our secure page and receive a receipt by email.",
+        "80G tax benefit on every donation. Open to Indian citizens living in India only; we can’t accept donations from NRIs or from abroad. You’ll complete your donation on our secure page.",
     },
     voices: {
       eyebrow: "Our supporters",

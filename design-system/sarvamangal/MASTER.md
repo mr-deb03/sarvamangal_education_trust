@@ -37,6 +37,8 @@ admin → Homepage → Banners (banner picture, its words typed out, cause, orde
   at 1536), never taller than the screen under the header. The extra height is cut from the
   picture's **left** edge (`object-right`), the photo side — the words and button always show whole,
   so new banners should keep the main person in the middle or right of the photo, not its far left.
+  (Filling the whole screen height was tried on 3 Dec 2026 and rolled back the same day, owner's
+  call: at the full window height ~25% of the 3.12:1 pictures' left side was cut.)
 - **Phones: a different design** (owner, 2 Dec 2026: "in mobile view the banner is too small").
   The whole picture at a phone's width was ~125–165px tall with words too small to read. Instead
   each banner is a card: the picture's **photo side** in a 4:3 frame (the same file, anchored left

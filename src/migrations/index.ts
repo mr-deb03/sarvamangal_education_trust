@@ -4,6 +4,7 @@ import * as migration_20261202_090540_homepage_banners from './20261202_090540_h
 import * as migration_20261202_122437_causes_mental_health from './20261202_122437_causes_mental_health';
 import * as migration_20261202_125432_causes_intro from './20261202_125432_causes_intro';
 import * as migration_20261202_133347_homepage_register_and_give from './20261202_133347_homepage_register_and_give';
+import * as migration_20261202_193433_give_tax_note from './20261202_193433_give_tax_note';
 
 export const migrations = [
   {
@@ -34,6 +35,11 @@ export const migrations = [
   {
     up: migration_20261202_133347_homepage_register_and_give.up,
     down: migration_20261202_133347_homepage_register_and_give.down,
-    name: '20261202_133347_homepage_register_and_give'
+    name: '20261202_133347_homepage_register_and_give',
+  },
+  {
+    up: migration_20261202_193433_give_tax_note.up,
+    down: migration_20261202_193433_give_tax_note.down,
+    name: '20261202_193433_give_tax_note'
   },
 ];

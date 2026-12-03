@@ -111,7 +111,7 @@ function BannerSlide({
     // large"): 37% of the screen's width, never taller than the screen under the header; the extra
     // height is taken from the picture's left edge (the photo side; object-right), so its words and
     // button always show whole. (A height, not aspect-ratio + min-height: that pair widens the box
-    // past the screen instead.)
+    // past the screen instead.) A full-screen version (3 Dec 2026) was rolled back the same day.
     //
     // Phones (owner: "in mobile view the banner is too small, try a different design"): the picture
     // shrunk to a phone's width was ~125px tall with tiny words. Instead: its photo side, large (the

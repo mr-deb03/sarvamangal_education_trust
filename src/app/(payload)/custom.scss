@@ -224,6 +224,51 @@ html[data-theme="dark"] {
   outline-offset: 2px;
 }
 
+// ── Show/hide password (src/payload/components/PasswordReveal.tsx) ──
+// The eye button sits inside the right end of every password box; the box makes room for it.
+.field-type.password {
+  div:has(> .sm-reveal) {
+    position: relative;
+  }
+
+  input:has(+ .sm-reveal) {
+    padding-right: 2.75rem;
+  }
+}
+
+.sm-reveal {
+  position: absolute;
+  inset-block: 0;
+  right: 0.25rem;
+  display: flex;
+  align-items: center;
+}
+
+.sm-reveal__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--theme-elevation-500);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--theme-elevation-100);
+    color: var(--theme-elevation-900);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sm-crimson);
+    outline-offset: 0;
+  }
+}
+
 // ── Labelled "Log out" buttons (src/payload/components/LogoutButton.tsx) ──
 .sarvamangal-logout {
   display: inline-flex;

@@ -85,6 +85,8 @@ export default buildConfig({
       beforeDashboard: ["/payload/components/Dashboard#TaskDashboard"],
       beforeLogin: ["/payload/components/LoginIntro#LoginIntro"],
       afterLogin: ["/payload/components/LoginIntro#LoginFooter"],
+      // An eye button in every password box (sign-in, first account, reset, change password).
+      providers: ["/payload/components/PasswordReveal#PasswordReveal"],
       // The trust's logo and a link to the live site at the top of the side menu.
       beforeNavLinks: ["/payload/components/AdminLogo#NavBrand"],
       logout: { Button: "/payload/components/LogoutButton#LogoutButton" },
