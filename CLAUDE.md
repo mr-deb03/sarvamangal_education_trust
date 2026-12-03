@@ -102,7 +102,16 @@ staging's **own** pm2 under Node 24, `PM2_HOME=~/.pm2-staging`, boot service `pm
 runs on an older nvm Node with its own pm2, which staging must never touch —
 its own Postgres DB `sarvamangal_staging`, photos in `media/` on disk — no Blob token), the donation
 app at `staging.donation.sarvamangaleducationtrust.org` (static `dist/`, test API). Redeploy:
-`bash deploy/vps/deploy-staging.sh` on the VPS. `INDEXABLE` (`src/lib/site.ts`) is true only when
+`bash deploy/vps/deploy-staging.sh` on the VPS. **Going live (owner's call, 3 Dec 2026): on the same
+VPS** — `deploy/vps/LIVE.md`: folder `/var/www/sarvamangal-live`, pm2 `sarvamangal-live` on 127.0.0.1:3300
+(in the same Node 24 pm2, `PM2_HOME=~/.pm2-staging`), its own DB `sarvamangal_live` copied from the local
+DB, Apache vhost `deploy/vps/apache/sarvamangaleducationtrust.org.conf` (www → apex, HSTS; HTTPS on 443
+only — Apache doesn't listen on 80, certbot standalone like staging), then the Hostinger DNS switch
+(domain, DNS and email at Hostinger; WordPress on Hostinger shared hosting stays as the way back).
+Donate buttons go to the current portal `https://donation.sarvamangaleducationtrust.org/` until the new
+donation app is live. Updates: staging first, then `bash deploy/vps/deploy-live.sh` (refuses to run
+unless `.env.local` has the live `NEXT_PUBLIC_SITE_URL`). Postgres there needs the `postgres`
+password to create databases (pg_hba `md5`). `INDEXABLE` (`src/lib/site.ts`) is true only when
 `SITE_URL` is the live domain or localhost, so staging says noindex; its Apache vhost also sends
 `X-Robots-Tag: noindex`. On Vercel: `vercel.json` pins functions to Singapore (`sin1`, next to Neon — Neon
 has no Mumbai) and builds with `scripts/vercel-build.mjs` (`payload migrate` when the deployment
@@ -445,7 +454,7 @@ it, and is the single source of truth for its shape:
 - Testimonial wording was lightly edited for grammar — get each supporter's OK.
 - **Vishal Mehta (Nirman Associates) and Dakshesh Rairakhwada (DN Interio)**: added 30 Nov 2026
   in place of Rammani Gupta (removed, owner's call). Their quotes were **drafted for the owner,
-  not written by them** — each must approve the wording before launch. Supporter since: Vishal
+  not written by them**; the owner confirmed on 3 Dec 2026 that both approved the wording. Supporter since: Vishal
   2019, Dakshesh 2021 (from the owner). Both photos are from the owner (Vishal's added 1 Dec
   2026), cropped square around the face for the round avatar.
 - Testimonial photos: added Nov 2026 from the owner's files. Confirm each supporter is happy to
